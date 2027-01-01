@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakan Eriş | Mobile Robotics &amp; Autonomous Systems</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-void: #070b12;
+            --bg-panel: rgba(11, 16, 26, 0.58);
+            --bg-panel-solid: #0d121a;
+            --border-line: rgba(148, 163, 184, 0.2);
+            --border-hot: rgba(249, 115, 22, 0.65);
+            --accent-amber: #f97316;
+            --accent-cyan: #22d3ee;
+            --accent-green: #10b981;
+            --text-main: #f8fafc;
+            --text-dim: #cbd5e1;
+            --font-display: 'Space Grotesk', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--bg-void);
+            color: var(--text-main);
+            font-family: var(--font-display);
+            line-height: 1.55;
+            overflow-x: hidden;
+        }
+
+        /* 3D WebGL Viewport Background */
+        #robotics-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Subtle HUD Vignette (lighter so 3D vehicles pop) */
+        .hud-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(5, 7, 10, 0.52) 100%);
+        }
+
+        /* Fullscreen UAV Fly-Through Transition Canvas */
+        #uav-transition {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.18s ease, visibility 0.18s ease;
+        }
+        #uav-transition.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        #transition-wipe {
+            position: fixed;
+            inset: 0;
+            z-index: 998;
+            pointer-events: none;
+            background: linear-gradient(135deg, #070b12 0%, #0f172a 55%, rgba(249,115,22,0.18) 100%);
+            clip-path: polygon(0 100%, 0 100%, 0 100%);
+            opacity: 0;
+        }
+        #transition-wipe.sweeping {
+            opacity: 1;
+            animation: diagonalWipe 0.95s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+        }
+        @keyframes diagonalWipe {
+            0%   { clip-path: polygon(-20% 120%, -20% 120%, -20% 120%); opacity: 0; }
+            28%  { clip-path: polygon(-10% 130%, 55% 130%, -10% 45%); opacity: 0.65; }
+            52%  { clip-path: polygon(-10% 130%, 140% 130%, 140% -20%, -10% -20%); opacity: 0.98; }
+            72%  { clip-path: polygon(-10% 130%, 140% 130%, 140% -20%, -10% -20%); opacity: 0.95; }
+            100% { clip-path: polygon(120% -20%, 120% -20%, 120% -20%); opacity: 0; }
+        }
+        .transition-banner {
+            position: fixed;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            letter-spacing: 0.22em;
+            color: var(--accent-cyan);
+            padding: 10px 24px;
+            border: 1px solid rgba(34, 211, 238, 0.6);
+            background: rgba(5, 7, 10, 0.9);
+            text-transform: uppercase;
+            box-shadow: 0 0 32px rgba(34, 211, 238, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .transition-banner.show { opacity: 1; }
+
+        /* Foreground Layout */
+        .content-layer {
+            position: relative;
+            z-index: 2;
+        }
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Top Telemetry Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(7, 11, 18, 0.72);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-line);
+        }
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 66px;
+        }
+        .brand {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.14em;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            box-shadow: 0 0 12px var(--accent-green);
+            animation: blink 1.8s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+        .nav-links a {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .nav-links a:hover { color: var(--accent-amber); }
+        .nav-cta {
+            border: 1px solid var(--accent-amber);
+            padding: 7px 14px;
+            color: var(--accent-amber) !important;
+        }
+        .nav-cta:hover {
+            background: var(--accent-amber);
+            color: #05070a !important;
+        }
+
+        /* Floating Live Telemetry Strip (Bottom-Left) */
+        .telemetry-dock {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 90;
+            background: rgba(7, 11, 18, 0.85);
+            border: 1px solid var(--border-line);
+            border-left: 3px solid var(--accent-cyan);
+            padding: 10px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 240px;
+        }
+        .telemetry-dock .t-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .telemetry-dock .t-val { color: var(--text-main); }
+
+        .vehicle-switch {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 90;
+            display: flex;
+            gap: 6px;
+        }
+        .v-btn {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 8px 12px;
+            background: rgba(7, 11, 18, 0.85);
+            border: 1px solid var(--border-line);
+            color: var(--text-dim);
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s;
+        }
+        .v-btn:hover, .v-btn.active {
+            border-color: var(--accent-amber);
+            color: var(--accent-amber);
+            background: rgba(249, 115, 22, 0.16);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 100px 0 80px;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 44px;
+            align-items: center;
+        }
+        .sys-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            letter-spacing: 0.14em;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            background: rgba(7, 11, 18, 0.65);
+            padding: 6px 12px;
+            margin-bottom: 18px;
+            backdrop-filter: blur(8px);
+        }
+        h1 {
+            font-size: clamp(2.8rem, 6vw, 4.8rem);
+            font-weight: 700;
+            line-height: 1.02;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            text-shadow: 0 8px 32px rgba(0, 0, 0, 0.85);
+        }
+        .hero-sub {
+            font-family: var(--font-mono);
+            font-size: 0.98rem;
+            color: var(--accent-amber);
+            margin-bottom: 20px;
+            letter-spacing: 0.04em;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+        }
+        .hero-desc {
+            color: #e2e8f0;
+            font-size: 1.02rem;
+            max-width: 580px;
+            margin-bottom: 28px;
+            background: rgba(7, 11, 18, 0.62);
+            padding: 14px 16px;
+            border-left: 3px solid var(--accent-amber);
+            backdrop-filter: blur(8px);
+        }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .btn-primary {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 13px 22px;
+            background: var(--accent-amber);
+            color: #05070a;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid var(--accent-amber);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(249, 115, 22, 0.45);
+        }
+        .btn-ghost {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 13px 22px;
+            background: rgba(7, 11, 18, 0.72);
+            color: var(--text-main);
+            text-decoration: none;
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(8px);
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .btn-ghost:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        /* Profile Operator Card */
+        .operator-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(10px);
+            padding: 14px;
+            position: relative;
+        }
+        .operator-card::before, .operator-card::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: var(--accent-amber);
+            border-style: solid;
+        }
+        .operator-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .operator-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        .operator-card img {
+            width: 100%;
+            aspect-ratio: 4 / 4.2;
+            object-fit: cover;
+            display: block;
+        }
+        .operator-meta {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border-line);
+            padding-top: 8px;
+        }
+
+        /* Sections */
+        section { padding: 96px 0; position: relative; }
+        .sec-header { margin-bottom: 36px; display: flex; flex-direction: column; gap: 6px; }
+        .sec-code {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-amber);
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+        .sec-title { font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 700; letter-spacing: -0.02em; }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 22px;
+        }
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.25s, transform 0.25s;
+        }
+        .card:hover { border-color: var(--accent-amber); transform: translateY(-4px); }
+        .card-media { position: relative; height: 210px; overflow: hidden; background: #090d14; }
+        .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .card:hover .card-media img { transform: scale(1.05); }
+        .card-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            background: rgba(5, 7, 10, 0.88);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            padding: 4px 8px;
+        }
+        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+        .card p { color: var(--text-dim); font-size: 0.92rem; margin-bottom: 16px; }
+        .card-foot {
+            border-top: 1px solid var(--border-line);
+            padding-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--accent-amber);
+        }
+
+        /* Experience Timeline */
+        .exp-list { display: grid; gap: 18px; }
+        .exp-item {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .exp-logo { width: 64px; height: 64px; object-fit: contain; background: #fff; padding: 6px; border: 1px solid var(--border-line); }
+        .exp-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+        .exp-head h3 { font-size: 1.12rem; }
+        .exp-date { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-cyan); }
+        .exp-role { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-amber); margin-bottom: 10px; }
+        .exp-item ul { padding-left: 18px; color: #e2e8f0; font-size: 0.92rem; }
+        .exp-item li { margin-bottom: 5px; }
+
+        /* Skills & Education */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+        }
+        .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .chip {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            padding: 5px 10px;
+            border: 1px solid var(--border-line);
+            background: rgba(15, 23, 42, 0.78);
+            color: #f1f5f9;
+        }
+
+        /* Modal */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 600;
+            background: rgba(5, 7, 10, 0.88);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-box {
+            background: var(--bg-panel-solid);
+            border: 1px solid var(--border-hot);
+            max-width: 860px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: none;
+            border: 1px solid var(--border-line);
+            color: #fff;
+            font-family: var(--font-mono);
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+        .modal-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 18px; }
+        .modal-gallery img { width: 100%; height: 200px; object-fit: cover; border: 1px solid var(--border-line); }
+
+        footer {
+            padding: 44px 0 90px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border-line);
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid, .two-col { grid-template-columns: 1fr; }
+            .exp-item { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .telemetry-dock { display: none; }
+            .vehicle-switch { right: 10px; bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Live Robotics World -->
+    <canvas id="robotics-canvas"></canvas>
+    <div class="hud-overlay"></div>
+
+    <!-- Fullscreen UAV Diagonal Fly-Through Transition -->
+    <div id="transition-wipe"></div>
+    <canvas id="uav-transition"></canvas>
+    <div class="transition-banner" id="transition-text">UAV FLY-THROUGH // TRANSIT</div>
+
+    <div class="content-layer">
+        <nav>
+            <div class="container nav-inner">
+                <a class="brand" onclick="flyNavigate('top', 'HOME // COMMAND CENTER')">
+                    <span class="pulse-dot"></span>HAKAN ERİŞ
+                </a>
+                <div class="nav-links">
+                    <a onclick="flyNavigate('projects', 'SECTOR 01 // FIELD PROJECTS')">01.Projects</a>
+                    <a onclick="flyNavigate('experience', 'SECTOR 02 // EXPERIENCE')">02.Experience</a>
+                    <a onclick="flyNavigate('skills', 'SECTOR 03 // TECH STACK')">03.Stack</a>
+                    <a onclick="flyNavigate('contact', 'SECTOR 04 // COMMS')" class="nav-cta">Contact</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <header class="hero" id="top">
+            <div class="container hero-grid">
+                <div>
+                    <div class="sys-badge">AUTONOMOUS SYSTEMS // UAV &bull; UGV &bull; USV</div>
+                    <h1>Hakan Eriş</h1>
+                    <div class="hero-sub">Software Engineer &mdash; Mobile Robotics &amp; Control</div>
+                    <p class="hero-desc">
+                        Mechanical Engineer (B.Sc., ITU) &amp; Master's student at TH Nürnberg's Mobile Robotics Lab (SHK &amp; Researcher). Building ROS2/Nav2 autonomous mobility stacks, inter-UAV DDS swarm communication (Baykar Technologies), and field-tested USV navigation systems.
+                    </p>
+                    <div class="btn-row">
+                        <button class="btn-primary" onclick="flyNavigate('projects', 'SECTOR 01 // FIELD PROJECTS')">Launch Field Projects</button>
+                        <button class="btn-ghost" onclick="flyNavigate('experience', 'SECTOR 02 // EXPERIENCE')">Engineering Track</button>
+                        <a href="https://github.com/hakanneris" target="_blank" rel="noopener noreferrer" class="btn-ghost">GitHub &nearr;</a>
+                        <a href="https://www.linkedin.com/in/hakan-eris" target="_blank" rel="noopener noreferrer" class="btn-ghost">LinkedIn &nearr;</a>
+                    </div>
+                </div>
+                <div class="operator-card">
+                    <img src="hakan_eris_red.jpg" onerror="this.src='hakan_eris_istanbul.jpg'" alt="Hakan Eriş">
+                    <div class="operator-meta">
+                        <span>BASE: NÜRNBERG, DE</span>
+                        <span>STATUS: SHK / RESEARCHER</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Field Projects -->
+        <section id="projects">
+            <div class="container">
+                <div class="sec-header">
+                    <span class="sec-code">// 01. DEPLOYED &amp; COMPETITION PLATFORMS</span>
+                    <h2 class="sec-title">Featured Robotics Projects</h2>
+                </div>
+                <div class="projects-grid">
+
+                    <div class="card" onclick="openModal('njord')">
+                        <div class="card-media">
+                            <img src="njord1.jpg" alt="Njord Autonomous Ship">
+                            <span class="card-tag">USV // 1ST PLACE 2023</span>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <h3>Njord &mdash; The Autonomous Ship Challenge</h3>
+                                <p>Software Team Leader at ITU Autobee. Designed ROS autonomous maritime navigation integrated with PX4 Autopilot and URDF state estimation.</p>
+                            </div>
+                            <div class="card-foot">
+                                <span>ROS &bull; PX4 &bull; LIDAR</span>
+                                <span>INSPECT &rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('roboik')">
+                        <div class="card-media">
+                            <img src="roboik1.jpg" alt="Roboik USV">
+                            <span class="card-tag">USV // 2ND PLACE 2022</span>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <h3>Roboik Unmanned Surface Vehicle</h3>
+                                <p>Developed a real-time OpenCV computer vision layer for maritime obstacle detection and avoidance, interfaced directly with PX4 firmware.</p>
+                            </div>
+                            <div class="card-foot">
+                                <span>OPENCV &bull; C++ &bull; PX4</span>
+                                <span>INSPECT &rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('vision')">
+                        <div class="card-media">
+                            <img src="image_processing.jpg" alt="Computer Vision">
+                            <span class="card-tag">PERCEPTION</span>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <h3>Real-Time Computer Vision &amp; Tracking</h3>
+                                <p>Implemented YOLOv3 object detection, sensor fusion, and visual tracking pipelines tailored for mobile robots and surface vehicles.</p>
+                            </div>
+                            <div class="card-foot">
+                                <span>YOLOV3 &bull; OPENCV &bull; PYTHON</span>
+                                <span>INSPECT &rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('teknofest')">
+                        <div class="card-media">
+                            <img src="teknofest.jpg" alt="Teknofest">
+                            <span class="card-tag">TEKNOFEST</span>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <h3>Smart Tourism Technology &amp; IoT</h3>
+                                <p>Engineered autonomous software workflows and IoT hardware integration for smart mobility and user guidance in national trials.</p>
+                            </div>
+                            <div class="card-foot">
+                                <span>IOT &bull; PYTHON &bull; EMBEDDED</span>
+                                <span>INSPECT &rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('teaching')">
+                        <div class="card-media">
+                            <img src="python_tutorial.jpg" alt="Python and ROS">
+                            <span class="card-tag">100+ STUDENTS</span>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <h3>Python &amp; ROS Technical Instruction</h3>
+                                <p>Instructed over 100 engineering students in Python and ROS, and delivered interactive computer vision workshops for STEM students.</p>
+                            </div>
+                            <div class="card-foot">
+                                <span>ROS &bull; PYTHON &bull; MENTOR</span>
+                                <span>INSPECT &rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience -->
+        <section id="experience">
+            <div class="container">
+                <div class="sec-header">
+                    <span class="sec-code">// 02. INDUSTRIAL &amp; RESEARCH TRACK</span>
+                    <h2 class="sec-title">Work Experience</h2>
+                </div>
+                <div class="exp-list">
+
+                    <div class="exp-item">
+                        <img src="ohm.png" alt="TH Nürnberg" class="exp-logo">
+                        <div>
+                            <div class="exp-head">
+                                <h3>TH Nürnberg Georg Simon Ohm &mdash; Mobile Robotics Lab</h3>
+                                <span class="exp-date">10/2025 &ndash; Present | Nürnberg, DE</span>
+                            </div>
+                            <div class="exp-role">Student Assistant (SHK) &amp; Researcher (Promoted from Erasmus Research Intern)</div>
+                            <ul>
+                                <li>Developing autonomous vehicle mobility solutions using ROS2 Navigation Stack (Nav2) for real-time localization and dynamic waypoint tracking.</li>
+                                <li>Configuring global and local Nav2 costmaps, planners, and controllers for collision-free path planning in dynamic environments.</li>
+                                <li>Achieved over a 50% reduction in communication and telemetry latency under volatile network conditions.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="exp-item">
+                        <img src="baykar.png" alt="Baykar Technologies" class="exp-logo">
+                        <div>
+                            <div class="exp-head">
+                                <h3>Baykar Technologies</h3>
+                                <span class="exp-date">02/2025 &ndash; 06/2025 | Istanbul, TR</span>
+                            </div>
+                            <div class="exp-role">Control Engineering Intern &mdash; Swarm UAV</div>
+                            <ul>
+                                <li>Implemented embedded inter-UAV communication protocols using Data Distribution Service (DDS) for synchronized multi-agent swarm robotics.</li>
+                                <li>Developed algorithms for autonomous navigation, real-time data logging, and trajectory generation in Gazebo.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="exp-item">
+                        <img src="arche.jpg" alt="Arche Robotics" class="exp-logo">
+                        <div>
+                            <div class="exp-head">
+                                <h3>Arche Robotics</h3>
+                                <span class="exp-date">07/2024 &ndash; 08/2024 | Istanbul, TR</span>
+                            </div>
+                            <div class="exp-role">Robotics Software Engineering Intern</div>
+                            <ul>
+                                <li>Standardized LiDAR and camera data processing pipelines using Docker for cross-platform deployment.</li>
+                                <li>Established automated CI/CD pipelines (GitHub Actions) for testing and benchmarking mission-critical modules.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="exp-item">
+                        <img src="tai.jpg" alt="Turkish Aerospace Industries" class="exp-logo">
+                        <div>
+                            <div class="exp-head">
+                                <h3>Turkish Aerospace Industries (TAI / TUSAŞ)</h3>
+                                <span class="exp-date">08/2023 &ndash; 09/2023 | Ankara, TR</span>
+                            </div>
+                            <div class="exp-role">Engineering Intern</div>
+                            <ul>
+                                <li>Executed control automation architectures for industrial horizontal band saw machinery, linking electrical subsystems with firmware tracking.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="exp-item">
+                        <img src="autobee.jpg" alt="ITU Autobee" class="exp-logo">
+                        <div>
+                            <div class="exp-head">
+                                <h3>ITU Autobee Autonomous Surface Vehicle Team</h3>
+                                <span class="exp-date">2022 &ndash; 2023 | Istanbul, TR</span>
+                            </div>
+                            <div class="exp-role">Software Team Leader</div>
+                            <ul>
+                                <li>Led the autonomous software team to 1st Place at Njord (Norway) and 2nd Place at SSB Roboik Competition.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills & Education -->
+        <section id="skills">
+            <div class="container two-col">
+                <div class="panel-box">
+                    <span class="sec-code">// 03. TECHNICAL STACK</span>
+                    <h3 style="font-size:1.35rem; margin-top:4px;">Robotics, Middleware &amp; DevOps</h3>
+                    <div class="chip-grid">
+                        <span class="chip">ROS2 (Nav2)</span>
+                        <span class="chip">ROS</span>
+                        <span class="chip">PX4 Autopilot</span>
+                        <span class="chip">DDS</span>
+                        <span class="chip">Gazebo</span>
+                        <span class="chip">URDF / xacro</span>
+                        <span class="chip">RViz</span>
+                        <span class="chip">C++</span>
+                        <span class="chip">Python</span>
+                        <span class="chip">C</span>
+                        <span class="chip">MATLAB / Simulink</span>
+                        <span class="chip">OpenCV</span>
+                        <span class="chip">YOLOv3</span>
+                        <span class="chip">SLAM &amp; Sensor Fusion</span>
+                        <span class="chip">Docker</span>
+                        <span class="chip">Git &amp; CI/CD</span>
+                        <span class="chip">Linux (Ubuntu)</span>
+                        <span class="chip">TCP/IP</span>
+                    </div>
+                </div>
+                <div class="panel-box">
+                    <span class="sec-code">// 04. EDUCATION &amp; LANGUAGES</span>
+                    <h3 style="font-size:1.35rem; margin-top:4px;">Academic Background</h3>
+                    <p style="margin-top:14px; font-weight:700;">TH Nürnberg Georg Simon Ohm</p>
+                    <p style="font-family:var(--font-mono); font-size:0.74rem; color:var(--accent-cyan);">08/2026 &ndash; Present | Master's Studies (MSY)</p>
+                    <p style="color:var(--text-dim); font-size:0.9rem; margin-bottom:14px;">Engineering / Autonomous Systems</p>
+
+                    <p style="font-weight:700;">Istanbul Technical University (ITU)</p>
+                    <p style="font-family:var(--font-mono); font-size:0.74rem; color:var(--accent-cyan);">09/2020 &ndash; 06/2025 | B.Sc. Mechanical Engineering</p>
+                    <p style="color:var(--text-dim); font-size:0.9rem; margin-bottom:14px;">Thesis: Design &amp; Autonomous Navigation Architecture of Automated Guided Vehicles (AGVs).</p>
+
+                    <div class="chip-grid">
+                        <span class="chip">Turkish (Native)</span>
+                        <span class="chip">German (B2)</span>
+                        <span class="chip">English (B2 - Fluent)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact">
+            <div class="container" style="text-align:center; max-width:680px;">
+                <span class="sec-code">// 05. COMMS LINK</span>
+                <h2 class="sec-title" style="margin-bottom:14px;">Establish Connection</h2>
+                <p style="color:var(--text-dim); margin-bottom:26px;">
+                    Nürnberg, Germany &bull; +49 15510877834<br>
+                    German Student Residence Permit &mdash; Eligible for Working Student / SHK &amp; Engineering Roles.
+                </p>
+                <div class="btn-row" style="justify-content:center;">
+                    <a href="mailto:hakanneriss@gmail.com" class="btn-primary">hakanneriss@gmail.com</a>
+                    <a href="https://www.linkedin.com/in/hakan-eris" target="_blank" rel="noopener noreferrer" class="btn-ghost">LinkedIn &nearr;</a>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                &copy; 2027 Hakan Eriş &bull; Mobile Robotics &amp; Autonomous Systems &bull; Nürnberg, DE
+            </div>
+        </footer>
+    </div>
+
+    <!-- Live HUD Telemetry -->
+    <div class="telemetry-dock">
+        <div class="t-row"><span>ACTIVE SIM</span><span class="t-val" id="hud-mode">AUTO CYCLE // UAV</span></div>
+        <div class="t-row"><span>PLATFORM</span><span class="t-val" id="hud-platform">FIXED-WING UAV</span></div>
+        <div class="t-row"><span>STATE</span><span class="t-val" id="hud-state">ALT 8.0m / HDG 000°</span></div>
+        <div class="t-row"><span>NEXT SWITCH</span><span class="t-val" id="hud-timer">6.0s</span></div>
+    </div>
+
+    <!-- Camera Focus / Manual Override Switcher -->
+    <div class="vehicle-switch">
+        <button class="v-btn active" onclick="setFocus('auto', this)">AUTO</button>
+        <button class="v-btn" onclick="setFocus('uav', this)">UAV</button>
+        <button class="v-btn" onclick="setFocus('ugv', this)">UGV</button>
+        <button class="v-btn" onclick="setFocus('usv', this)">USV</button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-bg" id="projectModal" onclick="if(event.target===this) closeModal()">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">ESC / X</button>
+            <span class="sec-code" id="mBadge"></span>
+            <h2 id="mTitle" style="margin:6px 0 10px;"></h2>
+            <p id="mDesc" style="color:var(--text-dim);"></p>
+            <div class="modal-gallery" id="mGallery"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. PROJECT MODAL LOGIC
+        ========================================================= */
+        const projectData = {
+            njord: {
+                badge: "1ST PLACE WINNER (2023) // TRONDHEIM, NORWAY",
+                title: "Njord — The Autonomous Ship Challenge (NTNU)",
+                desc: "As Software Team Leader of ITU Autobee, I designed the autonomous navigation architecture in ROS integrated with PX4 Autopilot, managing global and local planners for precise maritime maneuvers alongside high-precision URDF models for real-time attitude and state estimation.",
+                images: ["njord1.jpg", "njord2.jpg", "autobee.jpg"]
+            },
+            roboik: {
+                badge: "2ND PLACE (2022) // DEFENCE INDUSTRY AGENCY",
+                title: "Roboik Unmanned Surface Vehicle Design Competition",
+                desc: "Developed a real-time perception layer using OpenCV for obstacle detection and avoidance in marine environments, interfaced directly with PX4 firmware for autonomous mission execution.",
+                images: ["roboik1.jpg", "roboik2.jpg", "roboik3.jpg"]
+            },
+            vision: {
+                badge: "COMPUTER VISION & PERCEPTION",
+                title: "Real-Time Image Processing & Object Detection",
+                desc: "Implemented YOLOv3 object detection, camera calibration, and multi-sensor fusion pipelines for real-time environmental awareness on mobile robotic platforms.",
+                images: ["image_processing.jpg", "image_processing2.jpg"]
+            },
+            teknofest: {
+                badge: "NATIONAL COMPETITION",
+                title: "Teknofest Tourism Technology Competition",
+                desc: "Designed and implemented autonomous software workflows and IoT hardware integration for smart tourism and guidance applications.",
+                images: ["teknofest.jpg"]
+            },
+            teaching: {
+                badge: "TECHNICAL MENTORSHIP // ITU ROBOTICS",
+                title: "Python & ROS Instruction + STEM Outreach",
+                desc: "Delivered comprehensive online instruction in Python and ROS (Robot Operating System) to over 100 university students, and led interactive computer vision presentations for high school and elementary students.",
+                images: ["python_tutorial.jpg", "itu_robotics.jpg"]
+            }
+        };
+
+        function openModal(key) {
+            const p = projectData[key];
+            document.getElementById("mBadge").textContent = p.badge;
+            document.getElementById("mTitle").textContent = p.title;
+            document.getElementById("mDesc").textContent = p.desc;
+            document.getElementById("mGallery").innerHTML = p.images.map(s => `<img src="${s}" alt="${p.title}">`).join("");
+            document.getElementById("projectModal").classList.add("open");
+        }
+        function closeModal() {
+            document.getElementById("projectModal").classList.remove("open");
+        }
+
+        /* =========================================================
+           2. SHARED HIGH-VISIBILITY 3D VEHICLE BUILDER
+        ========================================================= */
+        function createHighVisMaterials() {
+            return {
+                hullWhite: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, emissive: 0x334155, emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.3 }),
+                armorSlate: new THREE.MeshStandardMaterial({ color: 0x475569, emissive: 0x1e293b, emissiveIntensity: 0.45, metalness: 0.55, roughness: 0.3 }),
+                amber: new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.65, roughness: 0.25 }),
+                cyan: new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.75, roughness: 0.2 }),
+                edgeAmber: new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.85 }),
+                edgeCyan: new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.85 })
+            };
+        }
+
+        function addWireEdges(mesh, mat) {
+            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), mat);
+            mesh.add(edges);
+        }
+
+        function buildFixedWingUAV(mats) {
+            const group = new THREE.Group();
+
+            // Fuselage
+            const fuse = new THREE.Mesh(new THREE.ConeGeometry(0.55, 5.2, 8), mats.hullWhite);
+            fuse.rotation.x = Math.PI / 2;
+            addWireEdges(fuse, mats.edgeCyan);
+            group.add(fuse);
+
+            // Canopy
+            const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.38, 1.4), mats.cyan);
+            canopy.position.set(0, 0.36, 0.7);
+            group.add(canopy);
+
+            // Swept Main Wing
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.16, 1.35), mats.armorSlate);
+            wing.position.set(0, 0.14, 0.1);
+            addWireEdges(wing, mats.edgeAmber);
+            group.add(wing);
+
+            // High-vis Orange Wingtips
+            const tipL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 1.15), mats.amber);
+            tipL.position.set(-4.3, 0.18, 0.1);
+            group.add(tipL);
+            const tipR = tipL.clone();
+            tipR.position.x = 4.3;
+            group.add(tipR);
+
+            // V-Tail
+            const vL = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.75), mats.amber);
+            vL.position.set(-0.85, 0.65, -2.15);
+            vL.rotation.z = 0.55;
+            addWireEdges(vL, mats.edgeCyan);
+            group.add(vL);
+            const vR = vL.clone();
+            vR.position.x = 0.85;
+            vR.rotation.z = -0.55;
+            group.add(vR);
+
+            // Rear Pusher Propeller
+            const prop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 0.16), mats.cyan);
+            prop.position.set(0, 0, -2.65);
+            group.add(prop);
+
+            // Navigation Strobe Lights
+            const navL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
+            navL.position.set(-4.85, 0.22, 0.35);
+            group.add(navL);
+            const navR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+            navR.position.set(4.85, 0.22, 0.35);
+            group.add(navR);
+
+            // Engine Afterburner Glow
+            const glow = new THREE.Mesh(
+                new THREE.SphereGeometry(0.42, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.75 })
+            );
+            glow.position.set(0, 0, -2.8);
+            group.add(glow);
+
+            group.userData.prop = prop;
+            return group;
+        }
+
+        /* =========================================================
+           3. MAIN 3D SCENE (SINGLE-VEHICLE CYCLING SHOWCASE)
+        ========================================================= */
+        const canvas = document.getElementById('robotics-canvas');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070b12, 0.0085);
+
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 240);
+        camera.position.set(0, 10, 24);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0x070b12, 1);
+
+        // Strong Multi-Point Studio Lighting
+        scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
+        const hemi = new THREE.HemisphereLight(0x38bdf8, 0xf97316, 0.9);
+        scene.add(hemi);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+        keyLight.position.set(22, 36, 26);
+        scene.add(keyLight);
+        const cyanLight = new THREE.PointLight(0x22d3ee, 2.6, 110);
+        cyanLight.position.set(-18, 12, 12);
+        scene.add(cyanLight);
+        const amberLight = new THREE.PointLight(0xf97316, 2.4, 110);
+        amberLight.position.set(20, 14, 14);
+        scene.add(amberLight);
+
+        // Ground Grid (RViz / Gazebo style)
+        const grid = new THREE.GridHelper(130, 44, 0x22d3ee, 0x334155);
+        grid.position.y = -2;
+        grid.material.opacity = 0.34;
+        grid.material.transparent = true;
+        scene.add(grid);
+
+        // Illuminated Water Zone (only visible during USV showcase)
+        const waterPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(54, 54, 24, 24),
+            new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.24 })
+        );
+        waterPlane.rotation.x = -Math.PI / 2;
+        waterPlane.position.set(0, -1.85, 0);
+        waterPlane.visible = false;
+        scene.add(waterPlane);
+
+        const mats = createHighVisMaterials();
+
+        // A. Fixed-Wing UAV
+        const uav = buildFixedWingUAV(mats);
+        uav.scale.setScalar(1.45);
+        scene.add(uav);
+
+        // B. Unmanned Ground Vehicle (UGV / AGV)
+        const ugv = new THREE.Group();
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 4.6), mats.armorSlate);
+        chassis.position.y = 0.9;
+        addWireEdges(chassis, mats.edgeCyan);
+        ugv.add(chassis);
+
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.24, 3.6), mats.amber);
+        deck.position.y = 1.42;
+        ugv.add(deck);
+
+        const lidarMast = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.9, 16), mats.cyan);
+        lidarMast.position.set(0, 1.95, 0.5);
+        ugv.add(lidarMast);
+
+        const lidarCone = new THREE.Mesh(
+            new THREE.ConeGeometry(4.4, 3.2, 22, 1, true),
+            new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+        );
+        lidarCone.rotation.x = Math.PI / 2;
+        lidarCone.position.set(0, 1.9, 2.8);
+        ugv.add(lidarCone);
+
+        const wheelGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.52, 18);
+        wheelGeo.rotateZ(Math.PI / 2);
+        [
+            [-1.9, 0.75, 1.55], [1.9, 0.75, 1.55],
+            [-1.9, 0.75, 0.0],  [1.9, 0.75, 0.0],
+            [-1.9, 0.75, -1.55],[1.9, 0.75, -1.55]
+        ].forEach(([x, y, z]) => {
+            const w = new THREE.Mesh(wheelGeo, mats.hullWhite);
+            w.position.set(x, y, z);
+            addWireEdges(w, mats.edgeAmber);
+            ugv.add(w);
+        });
+        ugv.position.y = -2;
+        ugv.visible = false;
+        scene.add(ugv);
+
+        // C. Unmanned Surface Vehicle (USV Catamaran)
+        const usv = new THREE.Group();
+        const hullGeo = new THREE.BoxGeometry(0.78, 0.78, 5.8);
+        const hullL = new THREE.Mesh(hullGeo, mats.hullWhite);
+        hullL.position.set(-1.55, 0.38, 0);
+        addWireEdges(hullL, mats.edgeCyan);
+        usv.add(hullL);
+        const hullR = hullL.clone();
+        hullR.position.x = 1.55;
+        usv.add(hullR);
+
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.34, 2.8), mats.armorSlate);
+        bridge.position.set(0, 0.98, -0.2);
+        addWireEdges(bridge, mats.edgeAmber);
+        usv.add(bridge);
+
+        const arch = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 0.35), mats.cyan);
+        arch.position.set(0, 1.72, -0.9);
+        usv.add(arch);
+
+        const usvLidar = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.5, 14), mats.amber);
+        usvLidar.position.set(0, 2.65, -0.9);
+        usv.add(usvLidar);
+
+        const wake = new THREE.Mesh(
+            new THREE.RingGeometry(2.0, 2.9, 28),
+            new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+        );
+        wake.rotation.x = -Math.PI / 2;
+        wake.position.set(0, 0.08, -2.2);
+        usv.add(wake);
+
+        usv.position.set(0, -1.8, 0);
+        usv.visible = false;
+        scene.add(usv);
+
+        // UAV Trajectory Ring (only visible during UAV showcase)
+        const pathPts = [];
+        for (let i = 0; i <= 72; i++) {
+            const a = (i / 72) * Math.PI * 2;
+            pathPts.push(new THREE.Vector3(Math.cos(a) * 14, 4.5 + Math.sin(a * 2) * 1.4, Math.sin(a) * 10));
+        }
+        const pathLine = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(pathPts),
+            new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.42 })
+        );
+        scene.add(pathLine);
+
+        /* =========================================================
+           4. FULLSCREEN UAV DIAGONAL TAKEOFF & FLY-THROUGH TRANSITION
+        ========================================================= */
+        const tCanvas = document.getElementById('uav-transition');
+        const tWipe = document.getElementById('transition-wipe');
+        const tBanner = document.getElementById('transition-text');
+
+        const tScene = new THREE.Scene();
+        const tCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 150);
+        tCam.position.set(0, 0, 18);
+
+        const tRenderer = new THREE.WebGLRenderer({ canvas: tCanvas, antialias: true, alpha: true });
+        tRenderer.setSize(window.innerWidth, window.innerHeight);
+        tRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        tRenderer.setClearColor(0x000000, 0);
+
+        tScene.add(new THREE.AmbientLight(0xffffff, 1.4));
+        const tKey = new THREE.DirectionalLight(0xffffff, 2.2);
+        tKey.position.set(10, 15, 20);
+        tScene.add(tKey);
+        const tCyan = new THREE.PointLight(0x22d3ee, 2.8, 60);
+        tCyan.position.set(-8, -5, 10);
+        tScene.add(tCyan);
+
+        const heroUav = buildFixedWingUAV(createHighVisMaterials());
+        tScene.add(heroUav);
+
+        let isTransitioning = false;
+        let tStart = 0;
+        const T_DURATION = 950;
+
+        function flyNavigate(targetId, label) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            tStart = performance.now();
+
+            tBanner.textContent = `UAV FLY-THROUGH // ${label}`;
+            tBanner.classList.add('show');
+            tCanvas.classList.add('active');
+            tWipe.classList.remove('sweeping');
+            void tWipe.offsetWidth;
+            tWipe.classList.add('sweeping');
+
+            setTimeout(() => {
+                if (targetId === 'top') {
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                } else {
+                    const el = document.getElementById(targetId);
+                    if (el) el.scrollIntoView({ behavior: 'auto' });
+                }
+            }, 490);
+
+            function runTransition(now) {
+                const elapsed = now - tStart;
+                const p = Math.min(elapsed / T_DURATION, 1);
+
+                const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+                const x = THREE.MathUtils.lerp(-18, 22, ease);
+                const y = THREE.MathUtils.lerp(-11, 13, ease);
+                const z = -22 + Math.sin(p * Math.PI) * 35;
+                const scale = THREE.MathUtils.lerp(0.65, 3.6, Math.sin(p * Math.PI));
+
+                heroUav.position.set(x, y, z);
+                heroUav.scale.setScalar(scale);
+                heroUav.rotation.set(
+                    -0.35 + Math.sin(p * Math.PI) * 0.25,
+                    Math.PI * 0.42,
+                    -0.55 - p * 0.2
+                );
+                heroUav.userData.prop.rotation.z += 0.9;
+
+                tRenderer.render(tScene, tCam);
+
+                if (p < 1) {
+                    requestAnimationFrame(runTransition);
+                } else {
+                    tCanvas.classList.remove('active');
+                    tBanner.classList.remove('show');
+                    isTransitioning = false;
+                }
+            }
+            requestAnimationFrame(runTransition);
+        }
+
+        /* =========================================================
+           5. SINGLE-VEHICLE AUTO CYCLE + MANUAL OVERRIDE
+        ========================================================= */
+        const cycleOrder = ['uav', 'ugv', 'usv'];
+        const CYCLE_DURATION = 6.5; // seconds per robot
+        let focusMode = 'auto';   // 'auto' | 'uav' | 'ugv' | 'usv'
+        let currentIndex = 0;
+        let lastSwitchTime = 0;
+
+        function applyVisibleVehicle(v) {
+            uav.visible = (v === 'uav');
+            pathLine.visible = (v === 'uav');
+
+            ugv.visible = (v === 'ugv');
+
+            usv.visible = (v === 'usv');
+            waterPlane.visible = (v === 'usv');
+        }
+        applyVisibleVehicle('uav');
+
+        function setFocus(mode, btn) {
+            focusMode = mode;
+            document.querySelectorAll('.v-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            if (mode !== 'auto') {
+                currentIndex = cycleOrder.indexOf(mode);
+                applyVisibleVehicle(mode);
+                document.getElementById('hud-mode').textContent = `LOCKED // ${mode.toUpperCase()}`;
+                document.getElementById('hud-timer').textContent = 'MANUAL';
+            } else {
+                lastSwitchTime = clock.getElapsedTime();
+                const activeV = cycleOrder[currentIndex];
+                applyVisibleVehicle(activeV);
+                document.getElementById('hud-mode').textContent = `AUTO CYCLE // ${activeV.toUpperCase()}`;
+            }
+        }
+
+        const clock = new THREE.Clock();
+        const hudMode = document.getElementById('hud-mode');
+        const hudPlatform = document.getElementById('hud-platform');
+        const hudState = document.getElementById('hud-state');
+        const hudTimer = document.getElementById('hud-timer');
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            // Auto-cycle between UAV -> UGV -> USV
+            if (focusMode === 'auto') {
+                const elapsed = t - lastSwitchTime;
+                const remaining = Math.max(0, CYCLE_DURATION - elapsed);
+                hudTimer.textContent = `${remaining.toFixed(1)}s`;
+                if (elapsed >= CYCLE_DURATION) {
+                    currentIndex = (currentIndex + 1) % cycleOrder.length;
+                    lastSwitchTime = t;
+                    const nextV = cycleOrder[currentIndex];
+                    applyVisibleVehicle(nextV);
+                    hudMode.textContent = `AUTO CYCLE // ${nextV.toUpperCase()}`;
+                }
+            }
+
+            const activeVehicle = (focusMode === 'auto') ? cycleOrder[currentIndex] : focusMode;
+
+            // Animate active vehicle smoothly around center
+            let targetCam = new THREE.Vector3();
+            let lookTarget = new THREE.Vector3();
+
+            if (activeVehicle === 'uav') {
+                uav.userData.prop.rotation.z += 0.7;
+                const ua = t * 0.55;
+                const ux = Math.cos(ua) * 14;
+                const uy = 4.5 + Math.sin(ua * 2) * 1.4;
+                const uz = Math.sin(ua) * 10;
+                uav.position.set(ux, uy, uz);
+                uav.lookAt(Math.cos(ua + 0.05) * 14, 4.5 + Math.sin((ua + 0.05) * 2) * 1.4, Math.sin(ua + 0.05) * 10);
+                uav.rotateZ(0.28);
+
+                targetCam.set(ux + 8, uy + 4.5, uz + 11);
+                lookTarget.set(ux, uy, uz);
+
+                hudPlatform.textContent = 'FIXED-WING UAV';
+                hudState.textContent = `ALT ${(uy + 4).toFixed(1)}m / ${Math.round((t * 28) % 360).toString().padStart(3, '0')}°`;
+            } else if (activeVehicle === 'ugv') {
+                const ga = t * 0.42;
+                const gx = Math.cos(ga) * 9.5;
+                const gz = Math.sin(ga) * 9.5;
+                ugv.position.set(gx, -2, gz);
+                ugv.lookAt(Math.cos(ga + 0.06) * 9.5, -2, Math.sin(ga + 0.06) * 9.5);
+                lidarCone.rotation.z = t * 1.9;
+
+                targetCam.set(gx + 8.5, 4.2, gz + 9.5);
+                lookTarget.set(gx, -0.5, gz);
+
+                hudPlatform.textContent = 'UGV / AGV ROVER';
+                hudState.textContent = `X ${gx.toFixed(1)}m / Z ${gz.toFixed(1)}m`;
+            } else if (activeVehicle === 'usv') {
+                const sa = t * 0.34;
+                const sx = Math.cos(sa) * 10;
+                const sz = Math.sin(sa) * 10;
+                const bob = Math.sin(t * 2.4) * 0.16;
+                usv.position.set(sx, -1.8 + bob, sz);
+                usv.lookAt(Math.cos(sa + 0.06) * 10, -1.8 + bob, Math.sin(sa + 0.06) * 10);
+                wake.scale.setScalar(0.9 + Math.sin(t * 3.5) * 0.2);
+
+                targetCam.set(sx + 9, 5.2, sz + 11);
+                lookTarget.set(sx, -0.6, sz);
+
+                hudPlatform.textContent = 'USV CATAMARAN';
+                hudState.textContent = `X ${sx.toFixed(1)}m / Z ${sz.toFixed(1)}m`;
+            }
+
+            camera.position.lerp(targetCam, 0.055);
+            camera.lookAt(lookTarget);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            tCam.aspect = window.innerWidth / window.innerHeight;
+            tCam.updateProjectionMatrix();
+            tRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
