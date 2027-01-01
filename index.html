@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hakan Eriş | Mobile Robotics &amp; Autonomous Systems</title>
+    <title>Hakan Eriş | ROS/ROS2 Mobile Robotics &amp; Autonomous Systems</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -11,11 +11,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
-            --bg-void: #070b12;
-            --bg-panel: rgba(11, 16, 26, 0.58);
-            --bg-panel-solid: #0d121a;
-            --border-line: rgba(148, 163, 184, 0.2);
-            --border-hot: rgba(249, 115, 22, 0.65);
+            --bg-void: #090d14;
+            --bg-panel: rgba(13, 19, 30, 0.62);
+            --bg-panel-solid: #0f1622;
+            --border-line: rgba(148, 163, 184, 0.22);
+            --border-hot: rgba(249, 115, 22, 0.72);
             --accent-amber: #f97316;
             --accent-cyan: #22d3ee;
             --accent-green: #10b981;
@@ -46,13 +46,15 @@
             pointer-events: none;
         }
 
-        /* Subtle HUD Vignette (lighter so 3D vehicles pop) */
+        /* Subtle Gazebo/RViz HUD Vignette */
         .hud-overlay {
             position: fixed;
             inset: 0;
             z-index: 1;
             pointer-events: none;
-            background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(5, 7, 10, 0.52) 100%);
+            background:
+                linear-gradient(to bottom, rgba(9, 13, 20, 0.45) 0%, transparent 18%, transparent 82%, rgba(9, 13, 20, 0.65) 100%),
+                radial-gradient(circle at 50% 45%, transparent 56%, rgba(5, 8, 13, 0.56) 100%);
         }
 
         /* Fullscreen UAV Fly-Through Transition Canvas */
@@ -74,7 +76,7 @@
             inset: 0;
             z-index: 998;
             pointer-events: none;
-            background: linear-gradient(135deg, #070b12 0%, #0f172a 55%, rgba(249,115,22,0.18) 100%);
+            background: linear-gradient(135deg, #090d14 0%, #111b2b 55%, rgba(249,115,22,0.22) 100%);
             clip-path: polygon(0 100%, 0 100%, 0 100%);
             opacity: 0;
         }
@@ -101,7 +103,7 @@
             color: var(--accent-cyan);
             padding: 10px 24px;
             border: 1px solid rgba(34, 211, 238, 0.6);
-            background: rgba(5, 7, 10, 0.9);
+            background: rgba(5, 7, 10, 0.92);
             text-transform: uppercase;
             box-shadow: 0 0 32px rgba(34, 211, 238, 0.3);
             opacity: 0;
@@ -127,7 +129,7 @@
             top: 0;
             width: 100%;
             z-index: 100;
-            background: rgba(7, 11, 18, 0.72);
+            background: rgba(9, 13, 20, 0.78);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-line);
         }
@@ -148,6 +150,14 @@
             align-items: center;
             gap: 10px;
             cursor: pointer;
+        }
+        .ros-pill {
+            font-size: 0.65rem;
+            padding: 2px 7px;
+            border: 1px solid rgba(34, 211, 238, 0.5);
+            color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.08);
+            letter-spacing: 0.08em;
         }
         .pulse-dot {
             width: 8px;
@@ -192,7 +202,7 @@
             bottom: 18px;
             left: 18px;
             z-index: 90;
-            background: rgba(7, 11, 18, 0.85);
+            background: rgba(9, 13, 20, 0.88);
             border: 1px solid var(--border-line);
             border-left: 3px solid var(--accent-cyan);
             padding: 10px 14px;
@@ -203,7 +213,7 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
-            min-width: 240px;
+            min-width: 265px;
         }
         .telemetry-dock .t-row {
             display: flex;
@@ -226,7 +236,7 @@
             text-transform: uppercase;
             letter-spacing: 0.08em;
             padding: 8px 12px;
-            background: rgba(7, 11, 18, 0.85);
+            background: rgba(9, 13, 20, 0.88);
             border: 1px solid var(--border-line);
             color: var(--text-dim);
             cursor: pointer;
@@ -261,7 +271,7 @@
             letter-spacing: 0.14em;
             color: var(--accent-cyan);
             border: 1px solid rgba(34, 211, 238, 0.45);
-            background: rgba(7, 11, 18, 0.65);
+            background: rgba(9, 13, 20, 0.72);
             padding: 6px 12px;
             margin-bottom: 18px;
             backdrop-filter: blur(8px);
@@ -287,7 +297,7 @@
             font-size: 1.02rem;
             max-width: 580px;
             margin-bottom: 28px;
-            background: rgba(7, 11, 18, 0.62);
+            background: rgba(9, 13, 20, 0.68);
             padding: 14px 16px;
             border-left: 3px solid var(--accent-amber);
             backdrop-filter: blur(8px);
@@ -321,7 +331,7 @@
             letter-spacing: 0.08em;
             text-transform: uppercase;
             padding: 13px 22px;
-            background: rgba(7, 11, 18, 0.72);
+            background: rgba(9, 13, 20, 0.78);
             color: var(--text-main);
             text-decoration: none;
             border: 1px solid var(--border-line);
@@ -520,25 +530,25 @@
 </head>
 <body>
 
-    <!-- 3D Live Robotics World -->
+    <!-- 3D Gazebo / RViz Live Robotics World -->
     <canvas id="robotics-canvas"></canvas>
     <div class="hud-overlay"></div>
 
     <!-- Fullscreen UAV Diagonal Fly-Through Transition -->
     <div id="transition-wipe"></div>
     <canvas id="uav-transition"></canvas>
-    <div class="transition-banner" id="transition-text">UAV FLY-THROUGH // TRANSIT</div>
+    <div class="transition-banner" id="transition-text">ROS2 TF // UAV FLY-THROUGH</div>
 
     <div class="content-layer">
         <nav>
             <div class="container nav-inner">
-                <a class="brand" onclick="flyNavigate('top', 'HOME // COMMAND CENTER')">
-                    <span class="pulse-dot"></span>HAKAN ERİŞ
+                <a class="brand" onclick="flyNavigate('top', 'HOME // /map -> /base_link')">
+                    <span class="pulse-dot"></span>HAKAN ERİŞ <span class="ros-pill">ROS2 / NAV2</span>
                 </a>
                 <div class="nav-links">
                     <a onclick="flyNavigate('projects', 'SECTOR 01 // FIELD PROJECTS')">01.Projects</a>
                     <a onclick="flyNavigate('experience', 'SECTOR 02 // EXPERIENCE')">02.Experience</a>
-                    <a onclick="flyNavigate('skills', 'SECTOR 03 // TECH STACK')">03.Stack</a>
+                    <a onclick="flyNavigate('skills', 'SECTOR 03 // ROS2 STACK')">03.Stack</a>
                     <a onclick="flyNavigate('contact', 'SECTOR 04 // COMMS')" class="nav-cta">Contact</a>
                 </div>
             </div>
@@ -548,11 +558,11 @@
         <header class="hero" id="top">
             <div class="container hero-grid">
                 <div>
-                    <div class="sys-badge">AUTONOMOUS SYSTEMS // UAV &bull; UGV &bull; USV</div>
+                    <div class="sys-badge">ROS / ROS2 &bull; GAZEBO &bull; UAV &bull; UGV &bull; USV</div>
                     <h1>Hakan Eriş</h1>
-                    <div class="hero-sub">Software Engineer &mdash; Mobile Robotics &amp; Control</div>
+                    <div class="hero-sub">Robotics Software Engineer &mdash; ROS2, Navigation &amp; Control</div>
                     <p class="hero-desc">
-                        Mechanical Engineer (B.Sc., ITU) &amp; Master's student at TH Nürnberg's Mobile Robotics Lab (SHK &amp; Researcher). Building ROS2/Nav2 autonomous mobility stacks, inter-UAV DDS swarm communication (Baykar Technologies), and field-tested USV navigation systems.
+                        Mechanical Engineer (B.Sc., ITU) &amp; Master's student at TH Nürnberg's Mobile Robotics Lab. Building ROS2/Nav2 autonomous mobility stacks, Gazebo simulation pipelines, inter-UAV DDS swarm communication (Baykar Technologies), and field-tested USV navigation systems.
                     </p>
                     <div class="btn-row">
                         <button class="btn-primary" onclick="flyNavigate('projects', 'SECTOR 01 // FIELD PROJECTS')">Launch Field Projects</button>
@@ -565,7 +575,7 @@
                     <img src="images/hakan_eris_red.jpg" onerror="this.src='images/hakan_eris_istanbul.jpg'" alt="Hakan Eriş">
                     <div class="operator-meta">
                         <span>BASE: NÜRNBERG, DE</span>
-                        <span>STATUS: SHK / RESEARCHER</span>
+                        <span>NODE: /robotics_core</span>
                     </div>
                 </div>
             </div>
@@ -575,7 +585,7 @@
         <section id="projects">
             <div class="container">
                 <div class="sec-header">
-                    <span class="sec-code">// 01. DEPLOYED &amp; COMPETITION PLATFORMS</span>
+                    <span class="sec-code">// 01. ROS / ROS2 DEPLOYED &amp; COMPETITION PLATFORMS</span>
                     <h2 class="sec-title">Featured Robotics Projects</h2>
                 </div>
                 <div class="projects-grid">
@@ -685,7 +695,7 @@
                                 <h3>TH Nürnberg Georg Simon Ohm &mdash; Mobile Robotics Lab</h3>
                                 <span class="exp-date">10/2025 &ndash; Present | Nürnberg, DE</span>
                             </div>
-                            <div class="exp-role">Student Assistant (SHK) &amp; Researcher (Promoted from Erasmus Research Intern)</div>
+                            <div class="exp-role">Robotics Researcher &amp; Lab Engineer</div>
                             <ul>
                                 <li>Developing autonomous vehicle mobility solutions using ROS2 Navigation Stack (Nav2) for real-time localization and dynamic waypoint tracking.</li>
                                 <li>Configuring global and local Nav2 costmaps, planners, and controllers for collision-free path planning in dynamic environments.</li>
@@ -760,7 +770,7 @@
         <section id="skills">
             <div class="container two-col">
                 <div class="panel-box">
-                    <span class="sec-code">// 03. TECHNICAL STACK</span>
+                    <span class="sec-code">// 03. ROS2 / TECHNICAL STACK</span>
                     <h3 style="font-size:1.35rem; margin-top:4px;">Robotics, Middleware &amp; DevOps</h3>
                     <div class="chip-grid">
                         <span class="chip">ROS2 (Nav2)</span>
@@ -769,7 +779,7 @@
                         <span class="chip">DDS</span>
                         <span class="chip">Gazebo</span>
                         <span class="chip">URDF / xacro</span>
-                        <span class="chip">RViz</span>
+                        <span class="chip">RViz2 / TF2</span>
                         <span class="chip">C++</span>
                         <span class="chip">Python</span>
                         <span class="chip">C</span>
@@ -810,7 +820,7 @@
                 <h2 class="sec-title" style="margin-bottom:14px;">Establish Connection</h2>
                 <p style="color:var(--text-dim); margin-bottom:26px;">
                     Nürnberg, Germany<br>
-                    German Student Residence Permit &mdash; Eligible for Working Student / SHK &amp; Engineering Roles. Please reach out via LinkedIn.
+                    Open to Engineering roles. Please reach out via LinkedIn.
                 </p>
                 <div class="btn-row" style="justify-content:center;">
                     <a href="https://www.linkedin.com/in/hakan-eris" target="_blank" rel="noopener noreferrer" class="btn-primary">Message on LinkedIn &nearr;</a>
@@ -820,17 +830,17 @@
 
         <footer>
             <div class="container">
-                &copy; 2027 Hakan Eriş &bull; Mobile Robotics &amp; Autonomous Systems &bull; Nürnberg, DE
+                &copy; 2027 Hakan Eriş &bull; ROS/ROS2 Mobile Robotics &amp; Autonomous Systems &bull; Nürnberg, DE
             </div>
         </footer>
     </div>
 
     <!-- Live HUD Telemetry -->
     <div class="telemetry-dock">
-        <div class="t-row"><span>ACTIVE SIM</span><span class="t-val" id="hud-mode">AUTO CYCLE // UAV</span></div>
+        <div class="t-row"><span>GAZEBO / ROS2</span><span class="t-val" id="hud-mode">AUTO CYCLE // UAV</span></div>
         <div class="t-row"><span>PLATFORM</span><span class="t-val" id="hud-platform">FIXED-WING UAV</span></div>
-        <div class="t-row"><span>STATE</span><span class="t-val" id="hud-state">ALT 8.0m / HDG 000°</span></div>
-        <div class="t-row"><span>NEXT SWITCH</span><span class="t-val" id="hud-timer">6.0s</span></div>
+        <div class="t-row"><span>ODOM / TF</span><span class="t-val" id="hud-state">ALT 8.0m / HDG 000°</span></div>
+        <div class="t-row"><span>NEXT SWITCH</span><span class="t-val" id="hud-timer">6.5s</span></div>
     </div>
 
     <!-- Camera Focus / Manual Override Switcher -->
@@ -902,218 +912,413 @@
         }
 
         /* =========================================================
-           2. SHARED HIGH-VISIBILITY 3D VEHICLE BUILDER
+           2. REALISTIC PBR MATERIALS & ROS2 TF AXES HELPER
         ========================================================= */
-        function createHighVisMaterials() {
+        function createRealisticMaterials() {
             return {
-                hullWhite: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, emissive: 0x334155, emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.3 }),
-                armorSlate: new THREE.MeshStandardMaterial({ color: 0x475569, emissive: 0x1e293b, emissiveIntensity: 0.45, metalness: 0.55, roughness: 0.3 }),
-                amber: new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.65, roughness: 0.25 }),
-                cyan: new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.75, roughness: 0.2 }),
-                edgeAmber: new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.85 }),
-                edgeCyan: new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.85 })
+                airframeWhite: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.25, roughness: 0.35 }),
+                carbonDark: new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.32 }),
+                steelBrushed: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }),
+                rubberTire: new THREE.MeshStandardMaterial({ color: 0x181c22, metalness: 0.08, roughness: 0.86 }),
+                safetyOrange: new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, emissiveIntensity: 0.35, metalness: 0.2, roughness: 0.35 }),
+                sensorCyan: new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.65, metalness: 0.5, roughness: 0.2 }),
+                glassCanopy: new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0e7490, emissiveIntensity: 0.35, metalness: 0.9, roughness: 0.1 }),
+                markerGreen: new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.5, roughness: 0.3 }),
+                edgeCyan: new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 }),
+                edgeAmber: new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.45 })
             };
         }
 
-        function addWireEdges(mesh, mat) {
-            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), mat);
-            mesh.add(edges);
+        function createTFAxes(length = 1.6) {
+            const axes = new THREE.Group();
+            const mk = (color, rot, pos) => {
+                const geo = new THREE.CylinderGeometry(0.03, 0.03, length, 8);
+                const mat = new THREE.MeshBasicMaterial({ color });
+                const m = new THREE.Mesh(geo, mat);
+                m.rotation.set(rot[0], rot[1], rot[2]);
+                m.position.set(pos[0], pos[1], pos[2]);
+                axes.add(m);
+            };
+            mk(0xef4444, [0, 0, Math.PI / 2], [length / 2, 0, 0]); // X red
+            mk(0x22c55e, [0, 0, 0], [0, length / 2, 0]);          // Y green
+            mk(0x3b82f6, [Math.PI / 2, 0, 0], [0, 0, length / 2]); // Z blue
+            return axes;
         }
 
-        function buildFixedWingUAV(mats) {
+        /* =========================================================
+           3. DETAILED 3D ROBOT BUILDERS (UAV, UGV, USV)
+        ========================================================= */
+        function buildRealisticUAV(mats) {
             const group = new THREE.Group();
 
-            const fuse = new THREE.Mesh(new THREE.ConeGeometry(0.55, 5.2, 8), mats.hullWhite);
-            fuse.rotation.x = Math.PI / 2;
-            addWireEdges(fuse, mats.edgeCyan);
-            group.add(fuse);
+            // Fuselage tube + nose cone
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.38, 4.4, 16), mats.airframeWhite);
+            body.rotation.x = Math.PI / 2;
+            body.castShadow = true;
+            group.add(body);
 
-            const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.38, 1.4), mats.cyan);
-            canopy.position.set(0, 0.36, 0.7);
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.35, 16), mats.safetyOrange);
+            nose.rotation.x = Math.PI / 2;
+            nose.position.z = 2.85;
+            group.add(nose);
+
+            // Sensor gimbal under nose
+            const gimbal = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), mats.carbonDark);
+            gimbal.position.set(0, -0.42, 1.85);
+            group.add(gimbal);
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 12), mats.sensorCyan);
+            lens.rotation.x = Math.PI / 2;
+            lens.position.set(0, -0.42, 2.12);
+            group.add(lens);
+
+            // Cockpit canopy
+            const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 1.35), mats.glassCanopy);
+            canopy.position.set(0, 0.44, 0.95);
             group.add(canopy);
 
-            const wing = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.16, 1.35), mats.armorSlate);
-            wing.position.set(0, 0.14, 0.1);
-            addWireEdges(wing, mats.edgeAmber);
+            // Main airfoil wings + winglets
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.14, 1.3), mats.airframeWhite);
+            wing.position.set(0, 0.14, 0.25);
+            wing.castShadow = true;
             group.add(wing);
 
-            const tipL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 1.15), mats.amber);
-            tipL.position.set(-4.3, 0.18, 0.1);
-            group.add(tipL);
-            const tipR = tipL.clone();
-            tipR.position.x = 4.3;
-            group.add(tipR);
+            const stripeL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.16, 1.32), mats.safetyOrange);
+            stripeL.position.set(-3.7, 0.14, 0.25);
+            group.add(stripeL);
+            const stripeR = stripeL.clone();
+            stripeR.position.x = 3.7;
+            group.add(stripeR);
 
-            const vL = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.75), mats.amber);
-            vL.position.set(-0.85, 0.65, -2.15);
-            vL.rotation.z = 0.55;
-            addWireEdges(vL, mats.edgeCyan);
-            group.add(vL);
-            const vR = vL.clone();
-            vR.position.x = 0.85;
-            vR.rotation.z = -0.55;
-            group.add(vR);
+            const wingletGeo = new THREE.BoxGeometry(0.1, 0.72, 0.78);
+            const wlL = new THREE.Mesh(wingletGeo, mats.safetyOrange);
+            wlL.position.set(-4.72, 0.46, 0.05);
+            wlL.rotation.x = -0.22;
+            group.add(wlL);
+            const wlR = wlL.clone();
+            wlR.position.x = 4.72;
+            group.add(wlR);
 
-            const prop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 0.16), mats.cyan);
-            prop.position.set(0, 0, -2.65);
-            group.add(prop);
+            // Twin boom V-tail
+            const boomGeo = new THREE.CylinderGeometry(0.08, 0.08, 2.8, 10);
+            boomGeo.rotateX(Math.PI / 2);
+            const boomL = new THREE.Mesh(boomGeo, mats.carbonDark);
+            boomL.position.set(-1.35, 0.08, -1.25);
+            group.add(boomL);
+            const boomR = boomL.clone();
+            boomR.position.x = 1.35;
+            group.add(boomR);
 
-            const navL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
-            navL.position.set(-4.85, 0.22, 0.35);
+            const hStab = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.09, 0.65), mats.airframeWhite);
+            hStab.position.set(0, 0.18, -2.55);
+            group.add(hStab);
+
+            const finL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.92, 0.68), mats.safetyOrange);
+            finL.position.set(-1.35, 0.56, -2.55);
+            group.add(finL);
+            const finR = finL.clone();
+            finR.position.x = 1.35;
+            group.add(finR);
+
+            // Pusher motor & 2-blade propeller
+            const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.45, 12), mats.steelBrushed);
+            motor.rotation.x = Math.PI / 2;
+            motor.position.set(0, 0, -2.35);
+            group.add(motor);
+
+            const propGroup = new THREE.Group();
+            propGroup.position.set(0, 0, -2.65);
+            const blade1 = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.12, 0.05), mats.carbonDark);
+            const blade2 = blade1.clone();
+            blade2.rotation.z = Math.PI / 2;
+            propGroup.add(blade1, blade2);
+            group.add(propGroup);
+
+            // Strobe beacons
+            const navL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+            navL.position.set(-4.78, 0.82, 0.05);
             group.add(navL);
-            const navR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
-            navR.position.set(4.85, 0.22, 0.35);
+            const navR = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+            navR.position.set(4.78, 0.82, 0.05);
             group.add(navR);
 
-            const glow = new THREE.Mesh(
-                new THREE.SphereGeometry(0.42, 12, 12),
-                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.75 })
-            );
-            glow.position.set(0, 0, -2.8);
-            group.add(glow);
+            group.add(createTFAxes(1.2));
+            group.userData.prop = propGroup;
+            return group;
+        }
 
-            group.userData.prop = prop;
+        function buildRealisticUGV(mats) {
+            const group = new THREE.Group();
+
+            // Lower suspension frame & armored body
+            const lowerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.42, 4.1), mats.carbonDark);
+            lowerFrame.position.y = 0.72;
+            lowerFrame.castShadow = true;
+            group.add(lowerFrame);
+
+            const upperHull = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.56, 3.7), mats.airframeWhite);
+            upperHull.position.y = 1.18;
+            upperHull.castShadow = true;
+            group.add(upperHull);
+
+            const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.34, 0.32), mats.safetyOrange);
+            bumper.position.set(0, 0.74, 2.18);
+            group.add(bumper);
+
+            // Side telemetry rails
+            const railGeo = new THREE.BoxGeometry(0.12, 0.16, 3.9);
+            const railL = new THREE.Mesh(railGeo, mats.steelBrushed);
+            railL.position.set(-1.38, 1.32, 0);
+            group.add(railL);
+            const railR = railL.clone();
+            railR.position.x = 1.38;
+            group.add(railR);
+
+            // Sensor mast & 3D LiDAR
+            const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.88, 12), mats.steelBrushed);
+            mast.position.set(0, 1.86, 0.75);
+            group.add(mast);
+
+            const lidarBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.36, 20), mats.carbonDark);
+            lidarBase.position.set(0, 2.38, 0.75);
+            group.add(lidarBase);
+
+            const lidarRing = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 20), mats.sensorCyan);
+            lidarRing.position.set(0, 2.42, 0.75);
+            group.add(lidarRing);
+
+            // Stereo camera bar
+            const camBar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.18, 0.22), mats.carbonDark);
+            camBar.position.set(0, 1.62, 1.65);
+            group.add(camBar);
+
+            // LiDAR scan wedge
+            const lidarCone = new THREE.Mesh(
+                new THREE.ConeGeometry(4.8, 3.4, 24, 1, true),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+            );
+            lidarCone.rotation.x = Math.PI / 2;
+            lidarCone.position.set(0, 2.4, 2.95);
+            group.add(lidarCone);
+
+            // 6 Rugged treaded wheels + hubs
+            const wheels = [];
+            const tireGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.56, 22);
+            tireGeo.rotateZ(Math.PI / 2);
+            const hubGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.6, 12);
+            hubGeo.rotateZ(Math.PI / 2);
+
+            [
+                [-1.68, 0.68, 1.48], [1.68, 0.68, 1.48],
+                [-1.68, 0.68, 0.0],  [1.68, 0.68, 0.0],
+                [-1.68, 0.68, -1.48],[1.68, 0.68, -1.48]
+            ].forEach(([x, y, z]) => {
+                const wg = new THREE.Group();
+                wg.position.set(x, y, z);
+                const tire = new THREE.Mesh(tireGeo, mats.rubberTire);
+                tire.castShadow = true;
+                const hub = new THREE.Mesh(hubGeo, mats.safetyOrange);
+                wg.add(tire, hub);
+                group.add(wg);
+                wheels.push(wg);
+            });
+
+            group.add(createTFAxes(1.3));
+            group.userData.wheels = wheels;
+            group.userData.lidarCone = lidarCone;
+            return group;
+        }
+
+        function buildRealisticUSV(mats) {
+            const group = new THREE.Group();
+
+            // Twin catamaran hulls with tapered bows
+            const makeHull = (xPos) => {
+                const hg = new THREE.Group();
+                const hull = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 5.4), mats.airframeWhite);
+                hull.position.set(xPos, 0.36, -0.2);
+                hull.castShadow = true;
+                const bow = new THREE.Mesh(new THREE.ConeGeometry(0.54, 1.5, 4), mats.safetyOrange);
+                bow.rotation.x = Math.PI / 2;
+                bow.rotation.y = Math.PI / 4;
+                bow.scale.set(0.95, 0.75, 1);
+                bow.position.set(xPos, 0.42, 3.15);
+                const keel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 5.2), mats.carbonDark);
+                keel.position.set(xPos, 0.02, -0.2);
+                hg.add(hull, bow, keel);
+                return hg;
+            };
+            group.add(makeHull(-1.58), makeHull(1.58));
+
+            // Cross-deck & payload container
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.24, 3.2), mats.carbonDark);
+            deck.position.set(0, 0.84, -0.15);
+            deck.castShadow = true;
+            group.add(deck);
+
+            const pod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.48, 1.7), mats.airframeWhite);
+            pod.position.set(0, 1.18, 0.2);
+            group.add(pod);
+
+            // Sensor gantry arch
+            const archTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.28), mats.steelBrushed);
+            archTop.position.set(0, 2.38, -0.85);
+            const legGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.48, 10);
+            const legL = new THREE.Mesh(legGeo, mats.steelBrushed);
+            legL.position.set(-1.05, 1.65, -0.85);
+            legL.rotation.z = -0.12;
+            const legR = legL.clone();
+            legR.position.x = 1.05;
+            legR.rotation.z = 0.12;
+            group.add(archTop, legL, legR);
+
+            // Marine radar & GNSS masts
+            const radar = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.22, 0.36), mats.sensorCyan);
+            radar.position.set(0, 2.56, -0.85);
+            group.add(radar);
+
+            const gnssL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 14), mats.markerGreen);
+            gnssL.position.set(-1.25, 2.48, -0.85);
+            const gnssR = gnssL.clone();
+            gnssR.position.x = 1.25;
+            group.add(gnssL, gnssR);
+
+            // Water wake ring
+            const wake = new THREE.Mesh(
+                new THREE.RingGeometry(2.1, 3.2, 32),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+            );
+            wake.rotation.x = -Math.PI / 2;
+            wake.position.set(0, 0.04, -2.4);
+            group.add(wake);
+
+            group.add(createTFAxes(1.3));
+            group.userData.wake = wake;
             return group;
         }
 
         /* =========================================================
-           3. MAIN 3D SCENE (SINGLE-VEHICLE CYCLING SHOWCASE)
+           4. GAZEBO / RVIZ WORLD & SINGLE-VEHICLE CYCLING
         ========================================================= */
         const canvas = document.getElementById('robotics-canvas');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x070b12, 0.0085);
+        scene.background = new THREE.Color(0x090d14);
+        scene.fog = new THREE.FogExp2(0x090d14, 0.0075);
 
-        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 240);
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 260);
         camera.position.set(0, 10, 24);
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setClearColor(0x070b12, 1);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
-        const hemi = new THREE.HemisphereLight(0x38bdf8, 0xf97316, 0.9);
-        scene.add(hemi);
-        const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
-        keyLight.position.set(22, 36, 26);
-        scene.add(keyLight);
-        const cyanLight = new THREE.PointLight(0x22d3ee, 2.6, 110);
-        cyanLight.position.set(-18, 12, 12);
-        scene.add(cyanLight);
-        const amberLight = new THREE.PointLight(0xf97316, 2.4, 110);
-        amberLight.position.set(20, 14, 14);
-        scene.add(amberLight);
+        // Gazebo-style lighting
+        scene.add(new THREE.AmbientLight(0xcbd5e1, 0.85));
+        const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x334155, 0.8);
+        scene.add(hemiLight);
 
-        const grid = new THREE.GridHelper(130, 44, 0x22d3ee, 0x334155);
-        grid.position.y = -2;
-        grid.material.opacity = 0.34;
-        grid.material.transparent = true;
-        scene.add(grid);
+        const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        sunLight.position.set(26, 42, 24);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(1024, 1024);
+        sunLight.shadow.camera.near = 5;
+        sunLight.shadow.camera.far = 120;
+        const d = 32;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        scene.add(sunLight);
 
+        const rimCyan = new THREE.PointLight(0x22d3ee, 2.2, 95);
+        rimCyan.position.set(-22, 12, -14);
+        scene.add(rimCyan);
+        const rimAmber = new THREE.PointLight(0xf97316, 1.8, 95);
+        rimAmber.position.set(22, 10, 18);
+        scene.add(rimAmber);
+
+        // Gazebo ground plane + RViz metric grid
+        const groundPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(240, 240),
+            new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.92, metalness: 0.1 })
+        );
+        groundPlane.rotation.x = -Math.PI / 2;
+        groundPlane.position.y = -2.02;
+        groundPlane.receiveShadow = true;
+        scene.add(groundPlane);
+
+        const majorGrid = new THREE.GridHelper(160, 32, 0x22d3ee, 0x1e293b);
+        majorGrid.position.y = -2;
+        majorGrid.material.opacity = 0.42;
+        majorGrid.material.transparent = true;
+        scene.add(majorGrid);
+
+        // Gazebo calibration landmarks / waypoints
+        const landmarks = new THREE.Group();
+        const pillarGeo = new THREE.CylinderGeometry(0.18, 0.22, 3.2, 10);
+        const capGeo = new THREE.SphereGeometry(0.32, 12, 12);
+        [
+            [-18, -14], [18, -14], [-18, 14], [18, 14], [0, -24]
+        ].forEach(([x, z], idx) => {
+            const p = new THREE.Mesh(pillarGeo, new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 }));
+            p.position.set(x, -0.4, z);
+            const cap = new THREE.Mesh(capGeo, idx % 2 === 0 ? new THREE.MeshBasicMaterial({ color: 0x22d3ee }) : new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+            cap.position.set(x, 1.35, z);
+            landmarks.add(p, cap);
+        });
+        scene.add(landmarks);
+
+        // Water surface (USV mode only)
         const waterPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(54, 54, 24, 24),
-            new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.24 })
+            new THREE.PlaneGeometry(78, 78, 36, 36),
+            new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.2, metalness: 0.75, wireframe: false, transparent: true, opacity: 0.55 })
         );
         waterPlane.rotation.x = -Math.PI / 2;
-        waterPlane.position.set(0, -1.85, 0);
+        waterPlane.position.set(0, -1.86, 0);
         waterPlane.visible = false;
         scene.add(waterPlane);
 
-        const mats = createHighVisMaterials();
+        const waterGrid = new THREE.GridHelper(78, 26, 0x22d3ee, 0x0284c7);
+        waterGrid.position.y = -1.82;
+        waterGrid.material.opacity = 0.28;
+        waterGrid.material.transparent = true;
+        waterGrid.visible = false;
+        scene.add(waterGrid);
 
-        // A. Fixed-Wing UAV
-        const uav = buildFixedWingUAV(mats);
-        uav.scale.setScalar(1.45);
+        const mats = createRealisticMaterials();
+
+        // Robots
+        const uav = buildRealisticUAV(mats);
+        uav.scale.setScalar(1.35);
         scene.add(uav);
 
-        // B. Unmanned Ground Vehicle (UGV / AGV)
-        const ugv = new THREE.Group();
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 4.6), mats.armorSlate);
-        chassis.position.y = 0.9;
-        addWireEdges(chassis, mats.edgeCyan);
-        ugv.add(chassis);
-
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.24, 3.6), mats.amber);
-        deck.position.y = 1.42;
-        ugv.add(deck);
-
-        const lidarMast = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.9, 16), mats.cyan);
-        lidarMast.position.set(0, 1.95, 0.5);
-        ugv.add(lidarMast);
-
-        const lidarCone = new THREE.Mesh(
-            new THREE.ConeGeometry(4.4, 3.2, 22, 1, true),
-            new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
-        );
-        lidarCone.rotation.x = Math.PI / 2;
-        lidarCone.position.set(0, 1.9, 2.8);
-        ugv.add(lidarCone);
-
-        const wheelGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.52, 18);
-        wheelGeo.rotateZ(Math.PI / 2);
-        [
-            [-1.9, 0.75, 1.55], [1.9, 0.75, 1.55],
-            [-1.9, 0.75, 0.0],  [1.9, 0.75, 0.0],
-            [-1.9, 0.75, -1.55],[1.9, 0.75, -1.55]
-        ].forEach(([x, y, z]) => {
-            const w = new THREE.Mesh(wheelGeo, mats.hullWhite);
-            w.position.set(x, y, z);
-            addWireEdges(w, mats.edgeAmber);
-            ugv.add(w);
-        });
+        const ugv = buildRealisticUGV(mats);
         ugv.position.y = -2;
         ugv.visible = false;
         scene.add(ugv);
 
-        // C. Unmanned Surface Vehicle (USV Catamaran)
-        const usv = new THREE.Group();
-        const hullGeo = new THREE.BoxGeometry(0.78, 0.78, 5.8);
-        const hullL = new THREE.Mesh(hullGeo, mats.hullWhite);
-        hullL.position.set(-1.55, 0.38, 0);
-        addWireEdges(hullL, mats.edgeCyan);
-        usv.add(hullL);
-        const hullR = hullL.clone();
-        hullR.position.x = 1.55;
-        usv.add(hullR);
-
-        const bridge = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.34, 2.8), mats.armorSlate);
-        bridge.position.set(0, 0.98, -0.2);
-        addWireEdges(bridge, mats.edgeAmber);
-        usv.add(bridge);
-
-        const arch = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 0.35), mats.cyan);
-        arch.position.set(0, 1.72, -0.9);
-        usv.add(arch);
-
-        const usvLidar = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.5, 14), mats.amber);
-        usvLidar.position.set(0, 2.65, -0.9);
-        usv.add(usvLidar);
-
-        const wake = new THREE.Mesh(
-            new THREE.RingGeometry(2.0, 2.9, 28),
-            new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
-        );
-        wake.rotation.x = -Math.PI / 2;
-        wake.position.set(0, 0.08, -2.2);
-        usv.add(wake);
-
+        const usv = buildRealisticUSV(mats);
         usv.position.set(0, -1.8, 0);
         usv.visible = false;
         scene.add(usv);
 
+        // UAV trajectory line
         const pathPts = [];
-        for (let i = 0; i <= 72; i++) {
-            const a = (i / 72) * Math.PI * 2;
-            pathPts.push(new THREE.Vector3(Math.cos(a) * 14, 4.5 + Math.sin(a * 2) * 1.4, Math.sin(a) * 10));
+        for (let i = 0; i <= 84; i++) {
+            const a = (i / 84) * Math.PI * 2;
+            pathPts.push(new THREE.Vector3(Math.cos(a) * 14, 4.6 + Math.sin(a * 2) * 1.3, Math.sin(a) * 10));
         }
         const pathLine = new THREE.Line(
             new THREE.BufferGeometry().setFromPoints(pathPts),
-            new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.42 })
+            new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.52 })
         );
         scene.add(pathLine);
 
         /* =========================================================
-           4. FULLSCREEN UAV DIAGONAL TAKEOFF & FLY-THROUGH TRANSITION
+           5. FULLSCREEN UAV FLY-THROUGH TRANSITION
         ========================================================= */
         const tCanvas = document.getElementById('uav-transition');
         const tWipe = document.getElementById('transition-wipe');
@@ -1128,15 +1333,12 @@
         tRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         tRenderer.setClearColor(0x000000, 0);
 
-        tScene.add(new THREE.AmbientLight(0xffffff, 1.4));
+        tScene.add(new THREE.AmbientLight(0xffffff, 1.5));
         const tKey = new THREE.DirectionalLight(0xffffff, 2.2);
         tKey.position.set(10, 15, 20);
         tScene.add(tKey);
-        const tCyan = new THREE.PointLight(0x22d3ee, 2.8, 60);
-        tCyan.position.set(-8, -5, 10);
-        tScene.add(tCyan);
 
-        const heroUav = buildFixedWingUAV(createHighVisMaterials());
+        const heroUav = buildRealisticUAV(createRealisticMaterials());
         tScene.add(heroUav);
 
         let isTransitioning = false;
@@ -1148,7 +1350,7 @@
             isTransitioning = true;
             tStart = performance.now();
 
-            tBanner.textContent = `UAV FLY-THROUGH // ${label}`;
+            tBanner.textContent = `ROS2 TF // ${label}`;
             tBanner.classList.add('show');
             tCanvas.classList.add('active');
             tWipe.classList.remove('sweeping');
@@ -1172,15 +1374,11 @@
                 const x = THREE.MathUtils.lerp(-18, 22, ease);
                 const y = THREE.MathUtils.lerp(-11, 13, ease);
                 const z = -22 + Math.sin(p * Math.PI) * 35;
-                const scale = THREE.MathUtils.lerp(0.65, 3.6, Math.sin(p * Math.PI));
+                const scale = THREE.MathUtils.lerp(0.65, 3.4, Math.sin(p * Math.PI));
 
                 heroUav.position.set(x, y, z);
                 heroUav.scale.setScalar(scale);
-                heroUav.rotation.set(
-                    -0.35 + Math.sin(p * Math.PI) * 0.25,
-                    Math.PI * 0.42,
-                    -0.55 - p * 0.2
-                );
+                heroUav.rotation.set(-0.35 + Math.sin(p * Math.PI) * 0.25, Math.PI * 0.42, -0.55 - p * 0.2);
                 heroUav.userData.prop.rotation.z += 0.9;
 
                 tRenderer.render(tScene, tCam);
@@ -1197,7 +1395,7 @@
         }
 
         /* =========================================================
-           5. SINGLE-VEHICLE AUTO CYCLE + MANUAL OVERRIDE
+           6. SINGLE-VEHICLE AUTO CYCLE + MANUAL OVERRIDE
         ========================================================= */
         const cycleOrder = ['uav', 'ugv', 'usv'];
         const CYCLE_DURATION = 6.5;
@@ -1213,6 +1411,9 @@
 
             usv.visible = (v === 'usv');
             waterPlane.visible = (v === 'usv');
+            waterGrid.visible = (v === 'usv');
+            groundPlane.visible = (v !== 'usv');
+            majorGrid.visible = (v !== 'usv');
         }
         applyVisibleVehicle('uav');
 
@@ -1259,20 +1460,20 @@
 
             const activeVehicle = (focusMode === 'auto') ? cycleOrder[currentIndex] : focusMode;
 
-            let targetCam = new THREE.Vector3();
-            let lookTarget = new THREE.Vector3();
+            const targetCam = new THREE.Vector3();
+            const lookTarget = new THREE.Vector3();
 
             if (activeVehicle === 'uav') {
-                uav.userData.prop.rotation.z += 0.7;
+                uav.userData.prop.rotation.z += 0.75;
                 const ua = t * 0.55;
                 const ux = Math.cos(ua) * 14;
-                const uy = 4.5 + Math.sin(ua * 2) * 1.4;
+                const uy = 4.6 + Math.sin(ua * 2) * 1.3;
                 const uz = Math.sin(ua) * 10;
                 uav.position.set(ux, uy, uz);
-                uav.lookAt(Math.cos(ua + 0.05) * 14, 4.5 + Math.sin((ua + 0.05) * 2) * 1.4, Math.sin(ua + 0.05) * 10);
-                uav.rotateZ(0.28);
+                uav.lookAt(Math.cos(ua + 0.05) * 14, 4.6 + Math.sin((ua + 0.05) * 2) * 1.3, Math.sin(ua + 0.05) * 10);
+                uav.rotateZ(0.26);
 
-                targetCam.set(ux + 8, uy + 4.5, uz + 11);
+                targetCam.set(ux + 8.5, uy + 4.5, uz + 11.5);
                 lookTarget.set(ux, uy, uz);
 
                 hudPlatform.textContent = 'FIXED-WING UAV';
@@ -1283,12 +1484,13 @@
                 const gz = Math.sin(ga) * 9.5;
                 ugv.position.set(gx, -2, gz);
                 ugv.lookAt(Math.cos(ga + 0.06) * 9.5, -2, Math.sin(ga + 0.06) * 9.5);
-                lidarCone.rotation.z = t * 1.9;
+                ugv.userData.lidarCone.rotation.z = t * 2.1;
+                ugv.userData.wheels.forEach(w => { w.children[0].rotation.y += 0.08; });
 
                 targetCam.set(gx + 8.5, 4.2, gz + 9.5);
-                lookTarget.set(gx, -0.5, gz);
+                lookTarget.set(gx, -0.4, gz);
 
-                hudPlatform.textContent = 'UGV / AGV ROVER';
+                hudPlatform.textContent = 'UGV / NAV2 ROVER';
                 hudState.textContent = `X ${gx.toFixed(1)}m / Z ${gz.toFixed(1)}m`;
             } else if (activeVehicle === 'usv') {
                 const sa = t * 0.34;
@@ -1297,7 +1499,7 @@
                 const bob = Math.sin(t * 2.4) * 0.16;
                 usv.position.set(sx, -1.8 + bob, sz);
                 usv.lookAt(Math.cos(sa + 0.06) * 10, -1.8 + bob, Math.sin(sa + 0.06) * 10);
-                wake.scale.setScalar(0.9 + Math.sin(t * 3.5) * 0.2);
+                usv.userData.wake.scale.setScalar(0.9 + Math.sin(t * 3.5) * 0.2);
 
                 targetCam.set(sx + 9, 5.2, sz + 11);
                 lookTarget.set(sx, -0.6, sz);
@@ -1325,4 +1527,3 @@
     </script>
 </body>
 </html>
-```[cite: 10]
