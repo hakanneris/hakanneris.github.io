@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hakan Eriş | ROS/ROS2 Mobile Robotics &amp; Autonomous Systems</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090d14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f97316'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Three.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
             --bg-void: #090d14;
-            --bg-panel: rgba(13, 19, 30, 0.62);
+            --bg-panel: rgba(13, 19, 30, 0.66);
             --bg-panel-solid: #0f1622;
             --border-line: rgba(148, 163, 184, 0.22);
             --border-hot: rgba(249, 115, 22, 0.72);
@@ -35,7 +35,6 @@
             overflow-x: hidden;
         }
 
-        /* 3D WebGL Viewport Background */
         #robotics-canvas {
             position: fixed;
             inset: 0;
@@ -46,7 +45,6 @@
             pointer-events: none;
         }
 
-        /* Subtle Gazebo/RViz HUD Vignette */
         .hud-overlay {
             position: fixed;
             inset: 0;
@@ -57,7 +55,6 @@
                 radial-gradient(circle at 50% 45%, transparent 56%, rgba(5, 8, 13, 0.56) 100%);
         }
 
-        /* Fullscreen UAV Fly-Through Transition Canvas */
         #uav-transition {
             position: fixed;
             inset: 0;
@@ -67,10 +64,7 @@
             visibility: hidden;
             transition: opacity 0.18s ease, visibility 0.18s ease;
         }
-        #uav-transition.active {
-            opacity: 1;
-            visibility: visible;
-        }
+        #uav-transition.active { opacity: 1; visibility: visible; }
         #transition-wipe {
             position: fixed;
             inset: 0;
@@ -105,45 +99,30 @@
             border: 1px solid rgba(34, 211, 238, 0.6);
             background: rgba(5, 7, 10, 0.92);
             text-transform: uppercase;
-            box-shadow: 0 0 32px rgba(34, 211, 238, 0.3);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.2s ease;
         }
         .transition-banner.show { opacity: 1; }
 
-        /* Foreground Layout */
-        .content-layer {
-            position: relative;
-            z-index: 2;
-        }
-        .container {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
+        .content-layer { position: relative; z-index: 2; padding-bottom: 84px; }
+        .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 
-        /* Top Telemetry Nav */
         nav {
             position: fixed;
             top: 0;
             width: 100%;
             z-index: 100;
-            background: rgba(9, 13, 20, 0.78);
+            background: rgba(9, 13, 20, 0.82);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-line);
         }
-        .nav-inner {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            height: 66px;
-        }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 64px; }
         .brand {
             font-family: var(--font-mono);
             font-weight: 700;
-            font-size: 0.95rem;
-            letter-spacing: 0.14em;
+            font-size: 0.92rem;
+            letter-spacing: 0.12em;
             color: #fff;
             text-decoration: none;
             display: flex;
@@ -152,29 +131,20 @@
             cursor: pointer;
         }
         .ros-pill {
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             padding: 2px 7px;
             border: 1px solid rgba(34, 211, 238, 0.5);
             color: var(--accent-cyan);
             background: rgba(34, 211, 238, 0.08);
-            letter-spacing: 0.08em;
         }
         .pulse-dot {
-            width: 8px;
-            height: 8px;
+            width: 8px; height: 8px;
             background: var(--accent-green);
             box-shadow: 0 0 12px var(--accent-green);
             animation: blink 1.8s infinite;
         }
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.35; }
-        }
-        .nav-links {
-            display: flex;
-            gap: 24px;
-            align-items: center;
-        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+        .nav-links { display: flex; gap: 22px; align-items: center; }
         .nav-links a {
             font-family: var(--font-mono);
             font-size: 0.76rem;
@@ -182,50 +152,36 @@
             text-transform: uppercase;
             color: var(--text-dim);
             text-decoration: none;
-            transition: color 0.2s;
             cursor: pointer;
         }
         .nav-links a:hover { color: var(--accent-amber); }
-        .nav-cta {
-            border: 1px solid var(--accent-amber);
-            padding: 7px 14px;
-            color: var(--accent-amber) !important;
-        }
-        .nav-cta:hover {
-            background: var(--accent-amber);
-            color: #05070a !important;
-        }
+        .nav-cta { border: 1px solid var(--accent-amber); padding: 7px 14px; color: var(--accent-amber) !important; }
 
-        /* Floating Live Telemetry Strip (Bottom-Left) */
         .telemetry-dock {
             position: fixed;
-            bottom: 18px;
-            left: 18px;
+            bottom: 14px;
+            left: 14px;
             z-index: 90;
-            background: rgba(9, 13, 20, 0.88);
+            background: rgba(9, 13, 20, 0.9);
             border: 1px solid var(--border-line);
             border-left: 3px solid var(--accent-cyan);
-            padding: 10px 14px;
+            padding: 9px 13px;
             font-family: var(--font-mono);
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: var(--text-dim);
             backdrop-filter: blur(10px);
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            min-width: 265px;
+            gap: 3px;
+            min-width: 245px;
         }
-        .telemetry-dock .t-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-        }
+        .telemetry-dock .t-row { display: flex; justify-content: space-between; gap: 14px; }
         .telemetry-dock .t-val { color: var(--text-main); }
 
         .vehicle-switch {
             position: fixed;
-            bottom: 18px;
-            right: 18px;
+            bottom: 14px;
+            right: 14px;
             z-index: 90;
             display: flex;
             gap: 6px;
@@ -234,140 +190,71 @@
             font-family: var(--font-mono);
             font-size: 0.68rem;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            padding: 8px 12px;
-            background: rgba(9, 13, 20, 0.88);
+            padding: 8px 11px;
+            background: rgba(9, 13, 20, 0.9);
             border: 1px solid var(--border-line);
             color: var(--text-dim);
             cursor: pointer;
-            backdrop-filter: blur(10px);
-            transition: all 0.2s;
         }
-        .v-btn:hover, .v-btn.active {
+        .v-btn.active, .v-btn:hover {
             border-color: var(--accent-amber);
             color: var(--accent-amber);
             background: rgba(249, 115, 22, 0.16);
         }
 
-        /* Hero Section */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            padding: 100px 0 80px;
-        }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.3fr 0.7fr;
-            gap: 44px;
-            align-items: center;
-        }
+        .hero { min-height: 100vh; display: flex; align-items: center; padding: 96px 0 64px; }
+        .hero-grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 40px; align-items: center; }
         .sys-badge {
             display: inline-flex;
-            align-items: center;
-            gap: 8px;
             font-family: var(--font-mono);
             font-size: 0.74rem;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.12em;
             color: var(--accent-cyan);
             border: 1px solid rgba(34, 211, 238, 0.45);
-            background: rgba(9, 13, 20, 0.72);
+            background: rgba(9, 13, 20, 0.75);
             padding: 6px 12px;
-            margin-bottom: 18px;
-            backdrop-filter: blur(8px);
+            margin-bottom: 16px;
         }
-        h1 {
-            font-size: clamp(2.8rem, 6vw, 4.8rem);
-            font-weight: 700;
-            line-height: 1.02;
-            letter-spacing: -0.02em;
-            margin-bottom: 12px;
-            text-shadow: 0 8px 32px rgba(0, 0, 0, 0.85);
-        }
-        .hero-sub {
-            font-family: var(--font-mono);
-            font-size: 0.98rem;
-            color: var(--accent-amber);
-            margin-bottom: 20px;
-            letter-spacing: 0.04em;
-            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
-        }
+        h1 { font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.03; margin-bottom: 10px; }
+        .hero-sub { font-family: var(--font-mono); font-size: 0.96rem; color: var(--accent-amber); margin-bottom: 18px; }
         .hero-desc {
             color: #e2e8f0;
-            font-size: 1.02rem;
+            font-size: 1rem;
             max-width: 580px;
-            margin-bottom: 28px;
-            background: rgba(9, 13, 20, 0.68);
+            margin-bottom: 24px;
+            background: rgba(9, 13, 20, 0.72);
             padding: 14px 16px;
             border-left: 3px solid var(--accent-amber);
-            backdrop-filter: blur(8px);
         }
-        .btn-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
         .btn-primary {
             font-family: var(--font-mono);
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            padding: 13px 22px;
+            padding: 12px 20px;
             background: var(--accent-amber);
             color: #05070a;
             font-weight: 700;
             text-decoration: none;
             border: 1px solid var(--accent-amber);
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 24px rgba(249, 115, 22, 0.45);
         }
         .btn-ghost {
             font-family: var(--font-mono);
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            padding: 13px 22px;
+            padding: 12px 20px;
             background: rgba(9, 13, 20, 0.78);
             color: var(--text-main);
             text-decoration: none;
             border: 1px solid var(--border-line);
-            backdrop-filter: blur(8px);
             cursor: pointer;
-            transition: border-color 0.2s, color 0.2s;
-        }
-        .btn-ghost:hover {
-            border-color: var(--accent-cyan);
-            color: var(--accent-cyan);
         }
 
-        /* Profile Operator Card */
-        .operator-card {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-line);
-            backdrop-filter: blur(10px);
-            padding: 14px;
-            position: relative;
-        }
-        .operator-card::before, .operator-card::after {
-            content: '';
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            border-color: var(--accent-amber);
-            border-style: solid;
-        }
-        .operator-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-        .operator-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-        .operator-card img {
-            width: 100%;
-            aspect-ratio: 4 / 4.2;
-            object-fit: cover;
-            display: block;
-        }
+        .operator-card { background: var(--bg-panel); border: 1px solid var(--border-line); padding: 12px; }
+        .operator-card img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; display: block; border-radius: 2px; }
         .operator-meta {
             margin-top: 10px;
             display: flex;
@@ -379,139 +266,111 @@
             padding-top: 8px;
         }
 
-        /* Sections */
-        section { padding: 96px 0; position: relative; }
-        .sec-header { margin-bottom: 36px; display: flex; flex-direction: column; gap: 6px; }
-        .sec-code {
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            color: var(--accent-amber);
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-        }
-        .sec-title { font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 700; letter-spacing: -0.02em; }
+        section { padding: 84px 0; }
+        .sec-header { margin-bottom: 32px; display: flex; flex-direction: column; gap: 6px; }
+        .sec-code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-amber); letter-spacing: 0.14em; }
+        .sec-title { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 700; }
 
-        /* Projects Grid */
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-            gap: 22px;
-        }
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
         .card {
             background: var(--bg-panel);
             border: 1px solid var(--border-line);
-            backdrop-filter: blur(10px);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             cursor: pointer;
-            transition: border-color 0.25s, transform 0.25s;
         }
-        .card:hover { border-color: var(--accent-amber); transform: translateY(-4px); }
-        .card-media { position: relative; height: 210px; overflow: hidden; background: #090d14; }
-        .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
-        .card:hover .card-media img { transform: scale(1.05); }
+        .card:hover { border-color: var(--accent-amber); transform: translateY(-3px); }
+        .card-media { position: relative; height: 205px; overflow: hidden; background: #090d14; }
+        .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .card-tag {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            font-family: var(--font-mono);
-            font-size: 0.66rem;
-            background: rgba(5, 7, 10, 0.88);
-            color: var(--accent-cyan);
-            border: 1px solid rgba(34, 211, 238, 0.45);
-            padding: 4px 8px;
+            position: absolute; top: 10px; left: 10px;
+            font-family: var(--font-mono); font-size: 0.66rem;
+            background: rgba(5, 7, 10, 0.9); color: var(--accent-cyan);
+            border: 1px solid rgba(34, 211, 238, 0.45); padding: 4px 8px;
         }
-        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-        .card p { color: var(--text-dim); font-size: 0.92rem; margin-bottom: 16px; }
+        .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card h3 { font-size: 1.12rem; margin-bottom: 8px; }
+        .card p { color: var(--text-dim); font-size: 0.92rem; margin-bottom: 14px; }
         .card-foot {
-            border-top: 1px solid var(--border-line);
-            padding-top: 12px;
-            display: flex;
-            justify-content: space-between;
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            color: var(--accent-amber);
+            border-top: 1px solid var(--border-line); padding-top: 12px;
+            display: flex; justify-content: space-between;
+            font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-amber);
         }
 
-        /* Experience Timeline */
-        .exp-list { display: grid; gap: 18px; }
+        .exp-list { display: grid; gap: 16px; }
         .exp-item {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-line);
-            backdrop-filter: blur(10px);
-            padding: 24px;
-            display: grid;
-            grid-template-columns: 64px 1fr;
-            gap: 20px;
-            align-items: start;
+            background: var(--bg-panel); border: 1px solid var(--border-line);
+            padding: 22px; display: grid; grid-template-columns: 60px 1fr; gap: 18px;
         }
-        .exp-logo { width: 64px; height: 64px; object-fit: contain; background: #fff; padding: 6px; border: 1px solid var(--border-line); }
+        .exp-logo { width: 60px; height: 60px; object-fit: contain; background: #fff; padding: 6px; }
         .exp-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
-        .exp-head h3 { font-size: 1.12rem; }
         .exp-date { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-cyan); }
-        .exp-role { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-amber); margin-bottom: 10px; }
+        .exp-role { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-amber); margin-bottom: 8px; }
         .exp-item ul { padding-left: 18px; color: #e2e8f0; font-size: 0.92rem; }
-        .exp-item li { margin-bottom: 5px; }
 
-        /* Skills & Education */
-        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-        .panel-box {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-line);
-            backdrop-filter: blur(10px);
-            padding: 24px;
-        }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .panel-box { background: var(--bg-panel); border: 1px solid var(--border-line); padding: 22px; }
         .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
         .chip {
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
-            padding: 5px 10px;
-            border: 1px solid var(--border-line);
-            background: rgba(15, 23, 42, 0.78);
-            color: #f1f5f9;
+            font-family: var(--font-mono); font-size: 0.73rem; padding: 5px 10px;
+            border: 1px solid var(--border-line); background: rgba(15, 23, 42, 0.82); color: #f1f5f9;
         }
 
-        /* Modal */
+        /* Modal & Overflow Fix */
         .modal-bg {
             display: none;
             position: fixed;
             inset: 0;
-            z-index: 600;
-            background: rgba(5, 7, 10, 0.88);
+            z-index: 1200;
+            background: rgba(5, 7, 10, 0.92);
             backdrop-filter: blur(8px);
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
         }
         .modal-bg.open { display: flex; }
         .modal-box {
             background: var(--bg-panel-solid);
             border: 1px solid var(--border-hot);
-            max-width: 860px;
+            max-width: 840px;
             width: 100%;
-            max-height: 90vh;
+            max-height: 88vh;
             overflow-y: auto;
-            padding: 28px;
+            overflow-x: hidden;
+            padding: 24px;
             position: relative;
         }
         .modal-close {
-            position: absolute;
-            top: 16px;
-            right: 20px;
-            background: none;
+            position: sticky;
+            float: right;
+            top: 0;
+            background: rgba(15, 23, 42, 0.95);
             border: 1px solid var(--border-line);
             color: #fff;
             font-family: var(--font-mono);
-            padding: 4px 10px;
+            padding: 5px 11px;
             cursor: pointer;
+            z-index: 2;
         }
-        .modal-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 18px; }
-        .modal-gallery img { width: 100%; height: 200px; object-fit: cover; border: 1px solid var(--border-line); }
+        .modal-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+            width: 100%;
+        }
+        .modal-gallery img {
+            width: 100%;
+            max-width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+            border: 1px solid var(--border-line);
+        }
 
         footer {
-            padding: 44px 0 90px;
+            padding: 36px 0 28px;
             text-align: center;
             font-family: var(--font-mono);
             font-size: 0.74rem;
@@ -524,17 +383,25 @@
             .exp-item { grid-template-columns: 1fr; }
             .nav-links { display: none; }
             .telemetry-dock { display: none; }
-            .vehicle-switch { right: 10px; bottom: 10px; }
+            .vehicle-switch {
+                left: 12px;
+                right: 12px;
+                bottom: 10px;
+                justify-content: center;
+            }
+            .v-btn { flex: 1; text-align: center; padding: 9px 6px; font-size: 0.72rem; }
+            .hero { padding: 86px 0 44px; min-height: auto; }
+            .btn-row .btn-primary, .btn-row .btn-ghost { width: 100%; text-align: center; }
+            .modal-box { padding: 18px; max-height: 85vh; }
+            .modal-gallery { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <!-- 3D Gazebo / RViz Live Robotics World -->
     <canvas id="robotics-canvas"></canvas>
     <div class="hud-overlay"></div>
 
-    <!-- Fullscreen UAV Diagonal Fly-Through Transition -->
     <div id="transition-wipe"></div>
     <canvas id="uav-transition"></canvas>
     <div class="transition-banner" id="transition-text">ROS2 TF // UAV FLY-THROUGH</div>
@@ -554,7 +421,6 @@
             </div>
         </nav>
 
-        <!-- Hero -->
         <header class="hero" id="top">
             <div class="container hero-grid">
                 <div>
@@ -581,7 +447,6 @@
             </div>
         </header>
 
-        <!-- Field Projects -->
         <section id="projects">
             <div class="container">
                 <div class="sec-header">
@@ -589,7 +454,6 @@
                     <h2 class="sec-title">Featured Robotics Projects</h2>
                 </div>
                 <div class="projects-grid">
-
                     <div class="card" onclick="openModal('njord')">
                         <div class="card-media">
                             <img src="images/njord1.jpg" alt="Njord Autonomous Ship">
@@ -600,13 +464,9 @@
                                 <h3>Njord &mdash; The Autonomous Ship Challenge</h3>
                                 <p>Software Team Leader at ITU Autobee. Designed ROS autonomous maritime navigation integrated with PX4 Autopilot and URDF state estimation.</p>
                             </div>
-                            <div class="card-foot">
-                                <span>ROS &bull; PX4 &bull; LIDAR</span>
-                                <span>INSPECT &rarr;</span>
-                            </div>
+                            <div class="card-foot"><span>ROS &bull; PX4 &bull; LIDAR</span><span>INSPECT &rarr;</span></div>
                         </div>
                     </div>
-
                     <div class="card" onclick="openModal('roboik')">
                         <div class="card-media">
                             <img src="images/roboik1.jpg" alt="Roboik USV">
@@ -617,13 +477,9 @@
                                 <h3>Roboik Unmanned Surface Vehicle</h3>
                                 <p>Developed a real-time OpenCV computer vision layer for maritime obstacle detection and avoidance, interfaced directly with PX4 firmware.</p>
                             </div>
-                            <div class="card-foot">
-                                <span>OPENCV &bull; C++ &bull; PX4</span>
-                                <span>INSPECT &rarr;</span>
-                            </div>
+                            <div class="card-foot"><span>OPENCV &bull; C++ &bull; PX4</span><span>INSPECT &rarr;</span></div>
                         </div>
                     </div>
-
                     <div class="card" onclick="openModal('vision')">
                         <div class="card-media">
                             <img src="images/image_processing.jpg" alt="Computer Vision">
@@ -634,13 +490,9 @@
                                 <h3>Real-Time Computer Vision &amp; Tracking</h3>
                                 <p>Implemented YOLOv3 object detection, sensor fusion, and visual tracking pipelines tailored for mobile robots and surface vehicles.</p>
                             </div>
-                            <div class="card-foot">
-                                <span>YOLOV3 &bull; OPENCV &bull; PYTHON</span>
-                                <span>INSPECT &rarr;</span>
-                            </div>
+                            <div class="card-foot"><span>YOLOV3 &bull; OPENCV &bull; PYTHON</span><span>INSPECT &rarr;</span></div>
                         </div>
                     </div>
-
                     <div class="card" onclick="openModal('teknofest')">
                         <div class="card-media">
                             <img src="images/teknofest.jpg" alt="Teknofest">
@@ -651,13 +503,9 @@
                                 <h3>Smart Tourism Technology &amp; IoT</h3>
                                 <p>Engineered autonomous software workflows and IoT hardware integration for smart mobility and user guidance in national trials.</p>
                             </div>
-                            <div class="card-foot">
-                                <span>IOT &bull; PYTHON &bull; EMBEDDED</span>
-                                <span>INSPECT &rarr;</span>
-                            </div>
+                            <div class="card-foot"><span>IOT &bull; PYTHON &bull; EMBEDDED</span><span>INSPECT &rarr;</span></div>
                         </div>
                     </div>
-
                     <div class="card" onclick="openModal('teaching')">
                         <div class="card-media">
                             <img src="images/python_tutorial.jpg" alt="Python and ROS">
@@ -668,18 +516,13 @@
                                 <h3>Python &amp; ROS Technical Instruction</h3>
                                 <p>Instructed over 100 engineering students in Python and ROS, and delivered interactive computer vision workshops for STEM students.</p>
                             </div>
-                            <div class="card-foot">
-                                <span>ROS &bull; PYTHON &bull; MENTOR</span>
-                                <span>INSPECT &rarr;</span>
-                            </div>
+                            <div class="card-foot"><span>ROS &bull; PYTHON &bull; MENTOR</span><span>INSPECT &rarr;</span></div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </section>
 
-        <!-- Experience -->
         <section id="experience">
             <div class="container">
                 <div class="sec-header">
@@ -687,7 +530,6 @@
                     <h2 class="sec-title">Work Experience</h2>
                 </div>
                 <div class="exp-list">
-
                     <div class="exp-item">
                         <img src="images/ohm.png" alt="TH Nürnberg" class="exp-logo">
                         <div>
@@ -703,7 +545,6 @@
                             </ul>
                         </div>
                     </div>
-
                     <div class="exp-item">
                         <img src="images/baykar.png" alt="Baykar Technologies" class="exp-logo">
                         <div>
@@ -718,7 +559,6 @@
                             </ul>
                         </div>
                     </div>
-
                     <div class="exp-item">
                         <img src="images/arche.jpg" alt="Arche Robotics" class="exp-logo">
                         <div>
@@ -733,7 +573,6 @@
                             </ul>
                         </div>
                     </div>
-
                     <div class="exp-item">
                         <img src="images/tai.jpg" alt="Turkish Aerospace Industries" class="exp-logo">
                         <div>
@@ -747,7 +586,6 @@
                             </ul>
                         </div>
                     </div>
-
                     <div class="exp-item">
                         <img src="images/autobee.jpg" alt="ITU Autobee" class="exp-logo">
                         <div>
@@ -761,36 +599,22 @@
                             </ul>
                         </div>
                     </div>
-
                 </div>
             </div>
         </section>
 
-        <!-- Skills & Education -->
         <section id="skills">
             <div class="container two-col">
                 <div class="panel-box">
                     <span class="sec-code">// 03. ROS2 / TECHNICAL STACK</span>
                     <h3 style="font-size:1.35rem; margin-top:4px;">Robotics, Middleware &amp; DevOps</h3>
                     <div class="chip-grid">
-                        <span class="chip">ROS2 (Nav2)</span>
-                        <span class="chip">ROS</span>
-                        <span class="chip">PX4 Autopilot</span>
-                        <span class="chip">DDS</span>
-                        <span class="chip">Gazebo</span>
-                        <span class="chip">URDF / xacro</span>
-                        <span class="chip">RViz2 / TF2</span>
-                        <span class="chip">C++</span>
-                        <span class="chip">Python</span>
-                        <span class="chip">C</span>
-                        <span class="chip">MATLAB / Simulink</span>
-                        <span class="chip">OpenCV</span>
-                        <span class="chip">YOLOv3</span>
-                        <span class="chip">SLAM &amp; Sensor Fusion</span>
-                        <span class="chip">Docker</span>
-                        <span class="chip">Git &amp; CI/CD</span>
-                        <span class="chip">Linux (Ubuntu)</span>
-                        <span class="chip">TCP/IP</span>
+                        <span class="chip">ROS2 (Nav2)</span><span class="chip">ROS</span><span class="chip">PX4 Autopilot</span>
+                        <span class="chip">DDS</span><span class="chip">Gazebo</span><span class="chip">URDF / xacro</span>
+                        <span class="chip">RViz2 / TF2</span><span class="chip">C++</span><span class="chip">Python</span>
+                        <span class="chip">C</span><span class="chip">MATLAB / Simulink</span><span class="chip">OpenCV</span>
+                        <span class="chip">YOLOv3</span><span class="chip">SLAM &amp; Sensor Fusion</span><span class="chip">Docker</span>
+                        <span class="chip">Git &amp; CI/CD</span><span class="chip">Linux (Ubuntu)</span><span class="chip">TCP/IP</span>
                     </div>
                 </div>
                 <div class="panel-box">
@@ -799,21 +623,16 @@
                     <p style="margin-top:14px; font-weight:700;">TH Nürnberg Georg Simon Ohm</p>
                     <p style="font-family:var(--font-mono); font-size:0.74rem; color:var(--accent-cyan);">08/2026 &ndash; Present | Master's Studies (MSY)</p>
                     <p style="color:var(--text-dim); font-size:0.9rem; margin-bottom:14px;">Engineering / Autonomous Systems</p>
-
                     <p style="font-weight:700;">Istanbul Technical University (ITU)</p>
                     <p style="font-family:var(--font-mono); font-size:0.74rem; color:var(--accent-cyan);">09/2020 &ndash; 06/2025 | B.Sc. Mechanical Engineering</p>
                     <p style="color:var(--text-dim); font-size:0.9rem; margin-bottom:14px;">Thesis: Design &amp; Autonomous Navigation Architecture of Automated Guided Vehicles (AGVs).</p>
-
                     <div class="chip-grid">
-                        <span class="chip">Turkish (Native)</span>
-                        <span class="chip">German (B2)</span>
-                        <span class="chip">English (B2 - Fluent)</span>
+                        <span class="chip">Turkish (Native)</span><span class="chip">German (B2)</span><span class="chip">English (B2 - Fluent)</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Contact -->
         <section id="contact">
             <div class="container" style="text-align:center; max-width:680px;">
                 <span class="sec-code">// 05. COMMS LINK</span>
@@ -829,13 +648,10 @@
         </section>
 
         <footer>
-            <div class="container">
-                &copy; 2027 Hakan Eriş &bull; ROS/ROS2 Mobile Robotics &amp; Autonomous Systems &bull; Nürnberg, DE
-            </div>
+            <div class="container">&copy; 2027 Hakan Eriş &bull; ROS/ROS2 Mobile Robotics &amp; Autonomous Systems &bull; Nürnberg, DE</div>
         </footer>
     </div>
 
-    <!-- Live HUD Telemetry -->
     <div class="telemetry-dock">
         <div class="t-row"><span>GAZEBO / ROS2</span><span class="t-val" id="hud-mode">AUTO CYCLE // UAV</span></div>
         <div class="t-row"><span>PLATFORM</span><span class="t-val" id="hud-platform">FIXED-WING UAV</span></div>
@@ -843,7 +659,6 @@
         <div class="t-row"><span>NEXT SWITCH</span><span class="t-val" id="hud-timer">6.5s</span></div>
     </div>
 
-    <!-- Camera Focus / Manual Override Switcher -->
     <div class="vehicle-switch">
         <button class="v-btn active" onclick="setFocus('auto', this)">AUTO</button>
         <button class="v-btn" onclick="setFocus('uav', this)">UAV</button>
@@ -851,7 +666,6 @@
         <button class="v-btn" onclick="setFocus('usv', this)">USV</button>
     </div>
 
-    <!-- Modal -->
     <div class="modal-bg" id="projectModal" onclick="if(event.target===this) closeModal()">
         <div class="modal-box">
             <button class="modal-close" onclick="closeModal()">ESC / X</button>
@@ -863,9 +677,6 @@
     </div>
 
     <script>
-        /* =========================================================
-           1. PROJECT MODAL LOGIC
-        ========================================================= */
         const projectData = {
             njord: {
                 badge: "1ST PLACE WINNER (2023) // TRONDHEIM, NORWAY",
@@ -904,23 +715,24 @@
             document.getElementById("mBadge").textContent = p.badge;
             document.getElementById("mTitle").textContent = p.title;
             document.getElementById("mDesc").textContent = p.desc;
-            document.getElementById("mGallery").innerHTML = p.images.map(s => `<img src="${s}" alt="${p.title}">`).join("");
+            const gallery = document.getElementById("mGallery");
+            gallery.innerHTML = p.images.map(s => `<img src="${s}" alt="${p.title}" loading="lazy">`).join("");
             document.getElementById("projectModal").classList.add("open");
         }
         function closeModal() {
             document.getElementById("projectModal").classList.remove("open");
         }
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeModal();
+        });
 
-        /* =========================================================
-           2. PROCEDURAL TEXTURES & PBR MATERIALS
-        ========================================================= */
         function makeTireTexture() {
             const c = document.createElement('canvas');
             c.width = 256; c.height = 256;
             const ctx = c.getContext('2d');
             ctx.fillStyle = '#1b2028';
             ctx.fillRect(0, 0, 256, 256);
-            ctx.fillStyle = '#2d3542';
+            ctx.fillStyle = '#334155';
             for (let y = 0; y < 256; y += 16) {
                 ctx.fillRect(0, y, 256, 7);
                 for (let x = (y % 32 === 0 ? 0 : 16); x < 256; x += 32) {
@@ -940,7 +752,7 @@
                 airframeWhite: new THREE.MeshStandardMaterial({ color: 0xe6edf5, metalness: 0.22, roughness: 0.34 }),
                 carbonDark: new THREE.MeshStandardMaterial({ color: 0x1a2230, metalness: 0.68, roughness: 0.3 }),
                 steelBrushed: new THREE.MeshStandardMaterial({ color: 0x9aa8b8, metalness: 0.88, roughness: 0.24 }),
-                rubberTire: new THREE.MeshStandardMaterial({ map: tireTex, color: 0xcbd5e1, metalness: 0.08, roughness: 0.85 }),
+                rubberTire: new THREE.MeshStandardMaterial({ map: tireTex, color: 0xdbeafe, metalness: 0.08, roughness: 0.84 }),
                 safetyOrange: new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, emissiveIntensity: 0.32, metalness: 0.2, roughness: 0.35 }),
                 sensorCyan: new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.72, metalness: 0.45, roughness: 0.18 }),
                 glassCanopy: new THREE.MeshStandardMaterial({ color: 0x0b1320, emissive: 0x0e7490, emissiveIntensity: 0.4, metalness: 0.92, roughness: 0.08 }),
@@ -950,12 +762,13 @@
             };
         }
 
-        function createTFAxes(length = 1.4) {
+        function createTFAxes(length = 1.2) {
             const axes = new THREE.Group();
             const mk = (color, rot, pos) => {
-                const geo = new THREE.CylinderGeometry(0.025, 0.025, length, 8);
-                const mat = new THREE.MeshBasicMaterial({ color });
-                const m = new THREE.Mesh(geo, mat);
+                const m = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.025, 0.025, length, 8),
+                    new THREE.MeshBasicMaterial({ color })
+                );
                 m.rotation.set(rot[0], rot[1], rot[2]);
                 m.position.set(pos[0], pos[1], pos[2]);
                 axes.add(m);
@@ -966,26 +779,21 @@
             return axes;
         }
 
-        /* =========================================================
-           3. HIGH-DETAIL 3D ROBOTS (PROPER AXES & SPIN DIRECTIONS)
-           Local forward = +Z, Up = +Y, Right = +X
-        ========================================================= */
         function buildRealisticUAV(mats) {
             const group = new THREE.Group();
 
-            // Fuselage + tapered tail cone + nose
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.34, 4.2, 20), mats.airframeWhite);
+            // Uzatılmış arka kuyruk konisi (pervane ile yatay stabilizatör arasında net boşluk)
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.22, 5.2, 20), mats.airframeWhite);
             body.rotation.x = Math.PI / 2;
+            body.position.z = -0.35;
             body.castShadow = true;
             group.add(body);
 
             const nose = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.45, 20), mats.safetyOrange);
             nose.rotation.x = Math.PI / 2;
-            nose.position.z = 2.82;
-            nose.castShadow = true;
+            nose.position.z = 2.95;
             group.add(nose);
 
-            // Stabilized EO/IR gimbal
             const gimbalYaw = new THREE.Group();
             gimbalYaw.position.set(0, -0.44, 1.85);
             const ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), mats.carbonDark);
@@ -995,71 +803,68 @@
             gimbalYaw.add(ball, lens);
             group.add(gimbalYaw);
 
-            // Canopy
             const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 1.45), mats.glassCanopy);
             canopy.position.set(0, 0.43, 0.95);
             group.add(canopy);
 
-            // Main swept airfoil wings + flaps + winglets
+            // Ana kanat önde (z = 0.35)
             const wing = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.13, 1.32), mats.airframeWhite);
-            wing.position.set(0, 0.14, 0.22);
+            wing.position.set(0, 0.14, 0.35);
             wing.castShadow = true;
             group.add(wing);
 
             const stripeL = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.15, 1.34), mats.safetyOrange);
-            stripeL.position.set(-3.8, 0.14, 0.22);
+            stripeL.position.set(-3.8, 0.14, 0.35);
             const stripeR = stripeL.clone();
             stripeR.position.x = 3.8;
             group.add(stripeL, stripeR);
 
             const wlGeo = new THREE.BoxGeometry(0.1, 0.82, 0.82);
             const wlL = new THREE.Mesh(wlGeo, mats.safetyOrange);
-            wlL.position.set(-4.92, 0.5, 0.02);
-            wlL.rotation.x = -0.24;
+            wlL.position.set(-4.92, 0.5, 0.15);
             const wlR = wlL.clone();
             wlR.position.x = 4.92;
             group.add(wlL, wlR);
 
-            // Twin carbon tail booms + H-stab + rudders
-            const boomGeo = new THREE.CylinderGeometry(0.075, 0.065, 3.0, 12);
+            // Çift kuyruk bomu ve daha alçak/geride yatay stabilizatör (pervane çakışmaz)
+            const boomGeo = new THREE.CylinderGeometry(0.075, 0.065, 3.6, 12);
             boomGeo.rotateX(Math.PI / 2);
             const boomL = new THREE.Mesh(boomGeo, mats.carbonDark);
-            boomL.position.set(-1.42, 0.08, -1.25);
+            boomL.position.set(-1.55, 0.08, -1.35);
             const boomR = boomL.clone();
-            boomR.position.x = 1.42;
+            boomR.position.x = 1.55;
             group.add(boomL, boomR);
 
-            const hStab = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.085, 0.68), mats.airframeWhite);
-            hStab.position.set(0, 0.16, -2.62);
+            const hStab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 0.62), mats.airframeWhite);
+            hStab.position.set(0, -0.16, -2.95);
             group.add(hStab);
 
-            const finGeo = new THREE.BoxGeometry(0.085, 0.98, 0.72);
+            const finGeo = new THREE.BoxGeometry(0.085, 1.05, 0.72);
             const finL = new THREE.Mesh(finGeo, mats.safetyOrange);
-            finL.position.set(-1.42, 0.58, -2.62);
+            finL.position.set(-1.55, 0.34, -2.95);
             const finR = finL.clone();
-            finR.position.x = 1.42;
+            finR.position.x = 1.55;
             group.add(finL, finR);
 
-            // Pusher motor & 2-blade propeller (spins around Z thrust axis)
-            const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.45, 14), mats.steelBrushed);
+            // Pusher pervane en arkada (z = -3.35) ve temiz eksenli
+            const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.45, 14), mats.steelBrushed);
             motor.rotation.x = Math.PI / 2;
-            motor.position.set(0, 0, -2.25);
+            motor.position.set(0, 0, -3.02);
             group.add(motor);
 
             const propGroup = new THREE.Group();
-            propGroup.position.set(0, 0, -2.56);
+            propGroup.position.set(0, 0, -3.34);
             const hub = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), mats.safetyOrange);
-            const blade1 = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.13, 0.045), mats.carbonDark);
+            const blade1 = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.12, 0.045), mats.carbonDark);
             const blade2 = blade1.clone();
             blade2.rotation.z = Math.PI / 2;
             propGroup.add(hub, blade1, blade2);
             group.add(propGroup);
 
-            // Nav strobes
             const navL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mats.redBeacon);
-            navL.position.set(-4.98, 0.88, 0.02);
+            navL.position.set(-4.98, 0.88, 0.15);
             const navR = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mats.greenBeacon);
-            navR.position.set(4.98, 0.88, 0.02);
+            navR.position.set(4.98, 0.88, 0.15);
             group.add(navL, navR);
 
             group.add(createTFAxes(1.15));
@@ -1071,50 +876,34 @@
         function buildRealisticUGV(mats) {
             const group = new THREE.Group();
 
-            // Lower chassis & armored hull
-            const lowerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.36, 4.15), mats.carbonDark);
-            lowerFrame.position.y = 0.76;
+            const lowerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.36, 4.15), mats.carbonDark);
+            lowerFrame.position.y = 0.78;
             lowerFrame.castShadow = true;
             group.add(lowerFrame);
 
-            const upperHull = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.56, 3.75), mats.airframeWhite);
-            upperHull.position.y = 1.2;
+            const upperHull = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.56, 3.75), mats.airframeWhite);
+            upperHull.position.y = 1.22;
             upperHull.castShadow = true;
             group.add(upperHull);
 
-            // Front & rear bumpers + LED headlights
-            const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.3, 0.3), mats.safetyOrange);
-            frontBumper.position.set(0, 0.76, 2.2);
+            const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.3, 0.3), mats.safetyOrange);
+            frontBumper.position.set(0, 0.78, 2.2);
             group.add(frontBumper);
 
             const hlGeo = new THREE.BoxGeometry(0.32, 0.14, 0.08);
             const hlL = new THREE.Mesh(hlGeo, mats.sensorCyan);
-            hlL.position.set(-0.98, 1.18, 1.9);
+            hlL.position.set(-0.92, 1.2, 1.9);
             const hlR = hlL.clone();
-            hlR.position.x = 0.98;
+            hlR.position.x = 0.92;
             group.add(hlL, hlR);
 
-            // Side rails
             const railGeo = new THREE.BoxGeometry(0.12, 0.14, 3.95);
             const railL = new THREE.Mesh(railGeo, mats.steelBrushed);
-            railL.position.set(-1.36, 1.38, 0);
+            railL.position.set(-1.3, 1.4, 0);
             const railR = railL.clone();
-            railR.position.x = 1.36;
+            railR.position.x = 1.3;
             group.add(railL, railR);
 
-            // Rocker-bogie suspension struts connecting to wheel hubs
-            const strutGeo = new THREE.BoxGeometry(0.14, 0.16, 1.75);
-            const strutFL = new THREE.Mesh(strutGeo, mats.steelBrushed);
-            strutFL.position.set(-1.46, 0.76, 0.74);
-            const strutRL = new THREE.Mesh(strutGeo, mats.steelBrushed);
-            strutRL.position.set(-1.46, 0.76, -0.74);
-            const strutFR = strutFL.clone();
-            strutFR.position.x = 1.46;
-            const strutRR = strutRL.clone();
-            strutRR.position.x = 1.46;
-            group.add(strutFL, strutRL, strutFR, strutRR);
-
-            // Sensor mast & rotating 3D LiDAR turret (spins around Y axis)
             const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.85, 14), mats.steelBrushed);
             mast.position.set(0, 1.88, 0.72);
             group.add(mast);
@@ -1128,7 +917,6 @@
             const lidarBody = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 20), mats.sensorCyan);
             const lidarCap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.12, 18), mats.carbonDark);
             lidarCap.position.y = 0.19;
-            // Forward scan beam indicator
             const beam = new THREE.Mesh(
                 new THREE.BoxGeometry(0.08, 0.08, 4.2),
                 new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.75 })
@@ -1137,19 +925,17 @@
             lidarTurret.add(lidarBody, lidarCap, beam);
             group.add(lidarTurret);
 
-            // Stereo RGB-D camera bar
             const camBar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.22), mats.carbonDark);
             camBar.position.set(0, 1.62, 1.68);
             group.add(camBar);
 
-            // 6 Wheels: CylinderGeometry rotated Z -> Math.PI/2 makes axle along X.
-            // Rotating wheelGroup.rotation.x += delta rolls forward along +Z!
+            // 6 tam daire jant + lastik: axle X ekseninde, dönüş wheel.rotation.x ile
             const wheels = [];
-            const tireGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.56, 24);
+            const tireGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.56, 28);
             tireGeo.rotateZ(Math.PI / 2);
-            const rimGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.59, 16);
+            const rimGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.6, 20);
             rimGeo.rotateZ(Math.PI / 2);
-            const spokeGeo = new THREE.BoxGeometry(0.63, 0.58, 0.11);
+            const boltGeo = new THREE.BoxGeometry(0.64, 0.62, 0.1);
 
             [
                 [-1.68, 0.68, 1.48], [1.68, 0.68, 1.48],
@@ -1162,11 +948,11 @@
                 const tire = new THREE.Mesh(tireGeo, mats.rubberTire);
                 tire.castShadow = true;
                 const rim = new THREE.Mesh(rimGeo, mats.safetyOrange);
-                const spoke1 = new THREE.Mesh(spokeGeo, mats.carbonDark);
-                const spoke2 = spoke1.clone();
-                spoke2.rotation.x = Math.PI / 2;
+                const cross1 = new THREE.Mesh(boltGeo, mats.carbonDark);
+                const cross2 = cross1.clone();
+                cross2.rotation.x = Math.PI / 2;
 
-                wg.add(tire, rim, spoke1, spoke2);
+                wg.add(tire, rim, cross1, cross2);
                 group.add(wg);
                 wheels.push(wg);
             });
@@ -1179,8 +965,6 @@
 
         function buildRealisticUSV(mats) {
             const group = new THREE.Group();
-
-            // Twin catamaran hulls with tapered bows & underwater props
             const props = [];
             const makeHull = (xPos) => {
                 const hg = new THREE.Group();
@@ -1195,7 +979,6 @@
                 const keel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 5.2), mats.carbonDark);
                 keel.position.set(xPos, 0.02, -0.2);
 
-                // Stern thruster prop (spins around Z)
                 const prop = new THREE.Group();
                 prop.position.set(xPos, 0.12, -3.02);
                 const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.09, 0.04), mats.steelBrushed);
@@ -1229,11 +1012,9 @@
             legR.rotation.z = 0.12;
             group.add(archTop, legL, legR);
 
-            // Rotating marine radar bar (spins around Y)
             const radarGroup = new THREE.Group();
             radarGroup.position.set(0, 2.58, -0.85);
-            const radarBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.18, 0.28), mats.sensorCyan);
-            radarGroup.add(radarBar);
+            radarGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.18, 0.28), mats.sensorCyan));
             group.add(radarGroup);
 
             const gnssL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 14), mats.markerGreen);
@@ -1257,9 +1038,6 @@
             return group;
         }
 
-        /* =========================================================
-           4. GAZEBO / RVIZ WORLD & SINGLE-VEHICLE CYCLING
-        ========================================================= */
         const canvas = document.getElementById('robotics-canvas');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x090d14);
@@ -1277,28 +1055,16 @@
         renderer.toneMappingExposure = 1.15;
 
         scene.add(new THREE.AmbientLight(0xcbd5e1, 0.85));
-        const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x334155, 0.8);
-        scene.add(hemiLight);
+        scene.add(new THREE.HemisphereLight(0x7dd3fc, 0x334155, 0.8));
 
         const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
         sunLight.position.set(26, 42, 24);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.set(1024, 1024);
-        sunLight.shadow.camera.near = 5;
-        sunLight.shadow.camera.far = 120;
         const d = 32;
-        sunLight.shadow.camera.left = -d;
-        sunLight.shadow.camera.right = d;
-        sunLight.shadow.camera.top = d;
-        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
         scene.add(sunLight);
-
-        const rimCyan = new THREE.PointLight(0x22d3ee, 2.2, 95);
-        rimCyan.position.set(-22, 12, -14);
-        scene.add(rimCyan);
-        const rimAmber = new THREE.PointLight(0xf97316, 1.8, 95);
-        rimAmber.position.set(22, 10, 18);
-        scene.add(rimAmber);
 
         const groundPlane = new THREE.Mesh(
             new THREE.PlaneGeometry(240, 240),
@@ -1314,20 +1080,6 @@
         majorGrid.material.opacity = 0.42;
         majorGrid.material.transparent = true;
         scene.add(majorGrid);
-
-        const landmarks = new THREE.Group();
-        const pillarGeo = new THREE.CylinderGeometry(0.18, 0.22, 3.2, 10);
-        const capGeo = new THREE.SphereGeometry(0.32, 12, 12);
-        [
-            [-18, -14], [18, -14], [-18, 14], [18, 14], [0, -24]
-        ].forEach(([x, z], idx) => {
-            const p = new THREE.Mesh(pillarGeo, new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 }));
-            p.position.set(x, -0.4, z);
-            const cap = new THREE.Mesh(capGeo, idx % 2 === 0 ? new THREE.MeshBasicMaterial({ color: 0x22d3ee }) : new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-            cap.position.set(x, 1.35, z);
-            landmarks.add(p, cap);
-        });
-        scene.add(landmarks);
 
         const waterPlane = new THREE.Mesh(
             new THREE.PlaneGeometry(78, 78, 36, 36),
@@ -1346,20 +1098,9 @@
         scene.add(waterGrid);
 
         const mats = createRealisticMaterials();
-
-        const uav = buildRealisticUAV(mats);
-        uav.scale.setScalar(1.35);
-        scene.add(uav);
-
-        const ugv = buildRealisticUGV(mats);
-        ugv.position.y = -2;
-        ugv.visible = false;
-        scene.add(ugv);
-
-        const usv = buildRealisticUSV(mats);
-        usv.position.set(0, -1.8, 0);
-        usv.visible = false;
-        scene.add(usv);
+        const uav = buildRealisticUAV(mats); uav.scale.setScalar(1.3); scene.add(uav);
+        const ugv = buildRealisticUGV(mats); ugv.position.y = -2; ugv.visible = false; scene.add(ugv);
+        const usv = buildRealisticUSV(mats); usv.position.set(0, -1.8, 0); usv.visible = false; scene.add(usv);
 
         const pathPts = [];
         for (let i = 0; i <= 84; i++) {
@@ -1372,103 +1113,63 @@
         );
         scene.add(pathLine);
 
-        /* =========================================================
-           5. FULLSCREEN UAV FLY-THROUGH TRANSITION
-        ========================================================= */
         const tCanvas = document.getElementById('uav-transition');
         const tWipe = document.getElementById('transition-wipe');
         const tBanner = document.getElementById('transition-text');
-
         const tScene = new THREE.Scene();
         const tCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 150);
         tCam.position.set(0, 0, 18);
-
         const tRenderer = new THREE.WebGLRenderer({ canvas: tCanvas, antialias: true, alpha: true });
         tRenderer.setSize(window.innerWidth, window.innerHeight);
         tRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        tRenderer.setClearColor(0x000000, 0);
-
         tScene.add(new THREE.AmbientLight(0xffffff, 1.5));
-        const tKey = new THREE.DirectionalLight(0xffffff, 2.2);
-        tKey.position.set(10, 15, 20);
-        tScene.add(tKey);
+        const tKey = new THREE.DirectionalLight(0xffffff, 2.2); tKey.position.set(10, 15, 20); tScene.add(tKey);
+        const heroUav = buildRealisticUAV(createRealisticMaterials()); tScene.add(heroUav);
 
-        const heroUav = buildRealisticUAV(createRealisticMaterials());
-        tScene.add(heroUav);
-
-        let isTransitioning = false;
-        let tStart = 0;
+        let isTransitioning = false, tStart = 0;
         const T_DURATION = 950;
 
         function flyNavigate(targetId, label) {
             if (isTransitioning) return;
             isTransitioning = true;
             tStart = performance.now();
-
             tBanner.textContent = `ROS2 TF // ${label}`;
             tBanner.classList.add('show');
             tCanvas.classList.add('active');
-            tWipe.classList.remove('sweeping');
-            void tWipe.offsetWidth;
-            tWipe.classList.add('sweeping');
+            tWipe.classList.remove('sweeping'); void tWipe.offsetWidth; tWipe.classList.add('sweeping');
 
             setTimeout(() => {
-                if (targetId === 'top') {
-                    window.scrollTo({ top: 0, behavior: 'auto' });
-                } else {
+                if (targetId === 'top') window.scrollTo({ top: 0, behavior: 'auto' });
+                else {
                     const el = document.getElementById(targetId);
                     if (el) el.scrollIntoView({ behavior: 'auto' });
                 }
             }, 490);
 
             function runTransition(now) {
-                const elapsed = now - tStart;
-                const p = Math.min(elapsed / T_DURATION, 1);
-
+                const p = Math.min((now - tStart) / T_DURATION, 1);
                 const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-                const x = THREE.MathUtils.lerp(-18, 22, ease);
-                const y = THREE.MathUtils.lerp(-11, 13, ease);
-                const z = -22 + Math.sin(p * Math.PI) * 35;
-                const scale = THREE.MathUtils.lerp(0.65, 3.4, Math.sin(p * Math.PI));
-
-                heroUav.position.set(x, y, z);
-                heroUav.scale.setScalar(scale);
+                heroUav.position.set(THREE.MathUtils.lerp(-18, 22, ease), THREE.MathUtils.lerp(-11, 13, ease), -22 + Math.sin(p * Math.PI) * 35);
+                heroUav.scale.setScalar(THREE.MathUtils.lerp(0.65, 3.2, Math.sin(p * Math.PI)));
                 heroUav.rotation.set(-0.35 + Math.sin(p * Math.PI) * 0.25, Math.PI * 0.42, -0.55 - p * 0.2);
                 heroUav.userData.prop.rotation.z += 0.9;
-
                 tRenderer.render(tScene, tCam);
-
-                if (p < 1) {
-                    requestAnimationFrame(runTransition);
-                } else {
-                    tCanvas.classList.remove('active');
-                    tBanner.classList.remove('show');
-                    isTransitioning = false;
-                }
+                if (p < 1) requestAnimationFrame(runTransition);
+                else { tCanvas.classList.remove('active'); tBanner.classList.remove('show'); isTransitioning = false; }
             }
             requestAnimationFrame(runTransition);
         }
 
-        /* =========================================================
-           6. SINGLE-VEHICLE AUTO CYCLE + MANUAL OVERRIDE
-        ========================================================= */
         const cycleOrder = ['uav', 'ugv', 'usv'];
         const CYCLE_DURATION = 6.5;
-        let focusMode = 'auto';
-        let currentIndex = 0;
-        let lastSwitchTime = 0;
+        let focusMode = 'auto', currentIndex = 0, lastSwitchTime = 0;
 
         function applyVisibleVehicle(v) {
-            uav.visible = (v === 'uav');
-            pathLine.visible = (v === 'uav');
-
+            uav.visible = (v === 'uav'); pathLine.visible = (v === 'uav');
             ugv.visible = (v === 'ugv');
-
             usv.visible = (v === 'usv');
-            waterPlane.visible = (v === 'usv');
-            waterGrid.visible = (v === 'usv');
-            groundPlane.visible = (v !== 'usv');
-            majorGrid.visible = (v !== 'usv');
+            waterPlane.visible = (v === 'usv'); waterGrid.visible = (v === 'usv');
+            groundPlane.visible = (v !== 'usv'); majorGrid.visible = (v !== 'usv');
         }
         applyVisibleVehicle('uav');
 
@@ -1476,7 +1177,6 @@
             focusMode = mode;
             document.querySelectorAll('.v-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
-
             if (mode !== 'auto') {
                 currentIndex = cycleOrder.indexOf(mode);
                 applyVisibleVehicle(mode);
@@ -1503,8 +1203,7 @@
 
             if (focusMode === 'auto') {
                 const elapsed = t - lastSwitchTime;
-                const remaining = Math.max(0, CYCLE_DURATION - elapsed);
-                hudTimer.textContent = `${remaining.toFixed(1)}s`;
+                hudTimer.textContent = `${Math.max(0, CYCLE_DURATION - elapsed).toFixed(1)}s`;
                 if (elapsed >= CYCLE_DURATION) {
                     currentIndex = (currentIndex + 1) % cycleOrder.length;
                     lastSwitchTime = t;
@@ -1515,69 +1214,48 @@
             }
 
             const activeVehicle = (focusMode === 'auto') ? cycleOrder[currentIndex] : focusMode;
-
             const targetCam = new THREE.Vector3();
             const lookTarget = new THREE.Vector3();
 
             if (activeVehicle === 'uav') {
-                // Pusher prop spins around Z thrust axis
                 uav.userData.prop.rotation.z += dt * 36;
                 uav.userData.gimbal.rotation.y = Math.sin(t * 1.1) * 0.35;
-
                 const ua = t * 0.55;
-                const ux = Math.cos(ua) * 14;
-                const uy = 4.6 + Math.sin(ua * 2) * 1.3;
-                const uz = Math.sin(ua) * 10;
+                const ux = Math.cos(ua) * 14, uy = 4.6 + Math.sin(ua * 2) * 1.3, uz = Math.sin(ua) * 10;
                 uav.position.set(ux, uy, uz);
                 uav.lookAt(Math.cos(ua + 0.05) * 14, 4.6 + Math.sin((ua + 0.05) * 2) * 1.3, Math.sin(ua + 0.05) * 10);
                 uav.rotateZ(0.26);
-
                 targetCam.set(ux + 8.5, uy + 4.5, uz + 11.5);
                 lookTarget.set(ux, uy, uz);
-
                 hudPlatform.textContent = 'FIXED-WING UAV';
                 hudState.textContent = `ALT ${(uy + 4).toFixed(1)}m / ${Math.round((t * 28) % 360).toString().padStart(3, '0')}°`;
             } else if (activeVehicle === 'ugv') {
                 const ga = t * 0.42;
-                const gx = Math.cos(ga) * 9.5;
-                const gz = Math.sin(ga) * 9.5;
+                const gx = Math.cos(ga) * 9.5, gz = Math.sin(ga) * 9.5;
                 ugv.position.set(gx, -2, gz);
                 ugv.lookAt(Math.cos(ga + 0.06) * 9.5, -2, Math.sin(ga + 0.06) * 9.5);
-
-                // LiDAR turret spins horizontally around Y
                 ugv.userData.lidarTurret.rotation.y += dt * 5.2;
-
-                // All 6 wheels roll forward along +Z -> rotate around local X axis
                 ugv.userData.wheels.forEach(w => { w.rotation.x += dt * 6.5; });
-
                 targetCam.set(gx + 8.5, 4.2, gz + 9.5);
                 lookTarget.set(gx, -0.4, gz);
-
                 hudPlatform.textContent = 'UGV / NAV2 ROVER';
                 hudState.textContent = `X ${gx.toFixed(1)}m / Z ${gz.toFixed(1)}m`;
-            } else if (activeVehicle === 'usv') {
+            } else {
                 const sa = t * 0.34;
-                const sx = Math.cos(sa) * 10;
-                const sz = Math.sin(sa) * 10;
-                const bob = Math.sin(t * 2.4) * 0.16;
+                const sx = Math.cos(sa) * 10, sz = Math.sin(sa) * 10, bob = Math.sin(t * 2.4) * 0.16;
                 usv.position.set(sx, -1.8 + bob, sz);
                 usv.lookAt(Math.cos(sa + 0.06) * 10, -1.8 + bob, Math.sin(sa + 0.06) * 10);
-
-                // Marine radar sweeps around Y, twin stern props spin around Z
                 usv.userData.radar.rotation.y += dt * 2.6;
                 usv.userData.props.forEach(p => { p.rotation.z += dt * 24; });
                 usv.userData.wake.scale.setScalar(0.9 + Math.sin(t * 3.5) * 0.2);
-
                 targetCam.set(sx + 9, 5.2, sz + 11);
                 lookTarget.set(sx, -0.6, sz);
-
                 hudPlatform.textContent = 'USV CATAMARAN';
                 hudState.textContent = `X ${sx.toFixed(1)}m / Z ${sz.toFixed(1)}m`;
             }
 
             camera.position.lerp(targetCam, 0.055);
             camera.lookAt(lookTarget);
-
             renderer.render(scene, camera);
         }
         animate();
@@ -1586,7 +1264,6 @@
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
-
             tCam.aspect = window.innerWidth / window.innerHeight;
             tCam.updateProjectionMatrix();
             tRenderer.setSize(window.innerWidth, window.innerHeight);
