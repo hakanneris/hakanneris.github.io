@@ -326,7 +326,6 @@
             border: 1px solid var(--border-line); background: rgba(15, 23, 42, 0.82); color: #f1f5f9;
         }
 
-        /* Modal & Image Fit Fix (No Overflow / No Cropping) */
         .modal-bg {
             display: none;
             position: fixed;
@@ -943,18 +942,58 @@
             lidarMount.position.set(0, 2.34, 0.72);
             group.add(lidarMount);
 
+            // 3D LiDAR Sensör Başlığı (Optik pencere + üst/alt şase, tek çubuk yok)
             const lidarTurret = new THREE.Group();
             lidarTurret.position.set(0, 2.52, 0.72);
-            const lidarBody = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 20), mats.sensorCyan);
-            const lidarCap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.12, 18), mats.carbonDark);
+            const lidarBody = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.28, 24), mats.carbonDark);
+            const lidarWindow = new THREE.Mesh(new THREE.CylinderGeometry(0.365, 0.365, 0.11, 24), mats.sensorCyan);
+            const lidarCap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.33, 0.11, 20), mats.steelBrushed);
             lidarCap.position.y = 0.19;
-            const beam = new THREE.Mesh(
-                new THREE.BoxGeometry(0.08, 0.08, 4.2),
-                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.75 })
-            );
-            beam.position.set(0, 0, 2.1);
-            lidarTurret.add(lidarBody, lidarCap, beam);
+            lidarTurret.add(lidarBody, lidarWindow, lidarCap);
             group.add(lidarTurret);
+
+            // 360° Pulsed LiDAR Ray Demeti (tek bir yatay düzlemde, periyodik atımlı)
+            const lidarRaysGroup = new THREE.Group();
+            lidarRaysGroup.position.set(0, 2.52, 0.72);
+            const rayCount = 48;
+            const rayLen = 8.5;
+            const rayPositions = new Float32Array(rayCount * 2 * 3);
+            for (let i = 0; i < rayCount; i++) {
+                const angle = (i / rayCount) * Math.PI * 2;
+                const cosA = Math.cos(angle);
+                const sinA = Math.sin(angle);
+                const baseIdx = i * 6;
+                rayPositions[baseIdx] = cosA * 0.38;
+                rayPositions[baseIdx + 1] = 0;
+                rayPositions[baseIdx + 2] = sinA * 0.38;
+                rayPositions[baseIdx + 3] = cosA * rayLen;
+                rayPositions[baseIdx + 4] = 0;
+                rayPositions[baseIdx + 5] = sinA * rayLen;
+            }
+            const rayGeo = new THREE.BufferGeometry();
+            rayGeo.setAttribute('position', new THREE.BufferAttribute(rayPositions, 3));
+            const rayMat = new THREE.LineBasicMaterial({
+                color: 0x22d3ee,
+                transparent: true,
+                opacity: 0.0,
+                depthWrite: false
+            });
+            const lidarRays = new THREE.LineSegments(rayGeo, rayMat);
+            lidarRaysGroup.add(lidarRays);
+
+            // Dalga cephesi halkası (pulse ring)
+            const pulseRingGeo = new THREE.RingGeometry(0.42, 0.68, 48);
+            pulseRingGeo.rotateX(-Math.PI / 2);
+            const pulseRingMat = new THREE.MeshBasicMaterial({
+                color: 0x22d3ee,
+                transparent: true,
+                opacity: 0.0,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const lidarPulseRing = new THREE.Mesh(pulseRingGeo, pulseRingMat);
+            lidarRaysGroup.add(lidarPulseRing);
+            group.add(lidarRaysGroup);
 
             const camBar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.22), mats.carbonDark);
             camBar.position.set(0, 1.62, 1.68);
@@ -990,6 +1029,9 @@
             group.add(createTFAxes(1.25));
             group.userData.wheels = wheels;
             group.userData.lidarTurret = lidarTurret;
+            group.userData.lidarRaysMat = rayMat;
+            group.userData.lidarPulseRing = lidarPulseRing;
+            group.userData.lidarPulseMat = pulseRingMat;
             return group;
         }
 
@@ -1264,7 +1306,20 @@
                 const gx = Math.cos(ga) * 9.5, gz = Math.sin(ga) * 9.5;
                 ugv.position.set(gx, -2, gz);
                 ugv.lookAt(Math.cos(ga + 0.06) * 9.5, -2, Math.sin(ga + 0.06) * 9.5);
-                ugv.userData.lidarTurret.rotation.y += dt * 5.2;
+                ugv.userData.lidarTurret.rotation.y += dt * 4.2;
+
+                // Periyodik 360° LiDAR atımı (1.8s periyot: ~0.55s ışın, ~1.25s bekleme)
+                const lidarPeriod = 1.8;
+                const phase = (t % lidarPeriod) / lidarPeriod;
+                const pulseActive = phase < 0.32;
+                const pulseProgress = pulseActive ? (phase / 0.32) : 0;
+                const rayAlpha = pulseActive ? Math.sin(pulseProgress * Math.PI) * 0.72 : 0;
+                ugv.userData.lidarRaysMat.opacity = rayAlpha;
+
+                const ringScale = 1 + pulseProgress * 12.5;
+                ugv.userData.lidarPulseRing.scale.setScalar(ringScale);
+                ugv.userData.lidarPulseMat.opacity = pulseActive ? (1 - pulseProgress) * 0.65 : 0;
+
                 ugv.userData.wheels.forEach(w => { w.rotation.x += dt * 6.5; });
                 targetCam.set(gx + 8.5, 4.2, gz + 9.5);
                 lookTarget.set(gx, -0.4, gz);
