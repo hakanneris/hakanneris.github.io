@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hakan Eriş | ROS/ROS2 Mobile Robotics &amp; Autonomous Systems</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090d14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f97316'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23090d14'/%3E%3Cpolygon points='32,6 54,19 54,45 32,58 10,45 10,19' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-dasharray='6 4'/%3E%3Cpath d='M21 22v20M43 22v20M21 32h22' stroke='%23f97316' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -317,7 +317,7 @@
             border: 1px solid var(--border-line); background: rgba(15, 23, 42, 0.82); color: #f1f5f9;
         }
 
-        /* Modal & Overflow Fix */
+        /* Modal & Strict Image Containment */
         .modal-bg {
             display: none;
             position: fixed;
@@ -355,7 +355,7 @@
         }
         .modal-gallery {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
             gap: 12px;
             margin-top: 18px;
             width: 100%;
@@ -363,6 +363,7 @@
         .modal-gallery img {
             width: 100%;
             max-width: 100%;
+            min-width: 0;
             height: 210px;
             object-fit: cover;
             display: block;
@@ -599,6 +600,20 @@
                             </ul>
                         </div>
                     </div>
+                    <div class="exp-item">
+                        <img src="images/itu_robotics.jpg" alt="İTÜ Robotics" class="exp-logo">
+                        <div>
+                            <div class="exp-head">
+                                <h3>İTÜ Robotics (Istanbul Technical University Robotics Club)</h3>
+                                <span class="exp-date">2020 &ndash; 2023 | Istanbul, TR</span>
+                            </div>
+                            <div class="exp-role">Technical Instructor &amp; Robotics Member</div>
+                            <ul>
+                                <li>Instructed over 100 engineering students in Python and ROS fundamentals, workshops, and simulation workflows.</li>
+                                <li>Delivered interactive computer vision and STEM outreach sessions for high school and elementary students.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -716,6 +731,7 @@
             document.getElementById("mTitle").textContent = p.title;
             document.getElementById("mDesc").textContent = p.desc;
             const gallery = document.getElementById("mGallery");
+            gallery.style.gridTemplateColumns = p.images.length === 1 ? "1fr" : "repeat(auto-fit, minmax(0, 1fr))";
             gallery.innerHTML = p.images.map(s => `<img src="${s}" alt="${p.title}" loading="lazy">`).join("");
             document.getElementById("projectModal").classList.add("open");
         }
@@ -782,7 +798,6 @@
         function buildRealisticUAV(mats) {
             const group = new THREE.Group();
 
-            // Uzatılmış arka kuyruk konisi (pervane ile yatay stabilizatör arasında net boşluk)
             const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.22, 5.2, 20), mats.airframeWhite);
             body.rotation.x = Math.PI / 2;
             body.position.z = -0.35;
@@ -807,7 +822,6 @@
             canopy.position.set(0, 0.43, 0.95);
             group.add(canopy);
 
-            // Ana kanat önde (z = 0.35)
             const wing = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.13, 1.32), mats.airframeWhite);
             wing.position.set(0, 0.14, 0.35);
             wing.castShadow = true;
@@ -826,7 +840,6 @@
             wlR.position.x = 4.92;
             group.add(wlL, wlR);
 
-            // Çift kuyruk bomu ve daha alçak/geride yatay stabilizatör (pervane çakışmaz)
             const boomGeo = new THREE.CylinderGeometry(0.075, 0.065, 3.6, 12);
             boomGeo.rotateX(Math.PI / 2);
             const boomL = new THREE.Mesh(boomGeo, mats.carbonDark);
@@ -846,7 +859,6 @@
             finR.position.x = 1.55;
             group.add(finL, finR);
 
-            // Pusher pervane en arkada (z = -3.35) ve temiz eksenli
             const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.45, 14), mats.steelBrushed);
             motor.rotation.x = Math.PI / 2;
             motor.position.set(0, 0, -3.02);
@@ -929,7 +941,6 @@
             camBar.position.set(0, 1.62, 1.68);
             group.add(camBar);
 
-            // 6 tam daire jant + lastik: axle X ekseninde, dönüş wheel.rotation.x ile
             const wheels = [];
             const tireGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.56, 28);
             tireGeo.rotateZ(Math.PI / 2);
@@ -1126,148 +1137,4 @@
         const tKey = new THREE.DirectionalLight(0xffffff, 2.2); tKey.position.set(10, 15, 20); tScene.add(tKey);
         const heroUav = buildRealisticUAV(createRealisticMaterials()); tScene.add(heroUav);
 
-        let isTransitioning = false, tStart = 0;
-        const T_DURATION = 950;
-
-        function flyNavigate(targetId, label) {
-            if (isTransitioning) return;
-            isTransitioning = true;
-            tStart = performance.now();
-            tBanner.textContent = `ROS2 TF // ${label}`;
-            tBanner.classList.add('show');
-            tCanvas.classList.add('active');
-            tWipe.classList.remove('sweeping'); void tWipe.offsetWidth; tWipe.classList.add('sweeping');
-
-            setTimeout(() => {
-                if (targetId === 'top') window.scrollTo({ top: 0, behavior: 'auto' });
-                else {
-                    const el = document.getElementById(targetId);
-                    if (el) el.scrollIntoView({ behavior: 'auto' });
-                }
-            }, 490);
-
-            function runTransition(now) {
-                const p = Math.min((now - tStart) / T_DURATION, 1);
-                const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-                heroUav.position.set(THREE.MathUtils.lerp(-18, 22, ease), THREE.MathUtils.lerp(-11, 13, ease), -22 + Math.sin(p * Math.PI) * 35);
-                heroUav.scale.setScalar(THREE.MathUtils.lerp(0.65, 3.2, Math.sin(p * Math.PI)));
-                heroUav.rotation.set(-0.35 + Math.sin(p * Math.PI) * 0.25, Math.PI * 0.42, -0.55 - p * 0.2);
-                heroUav.userData.prop.rotation.z += 0.9;
-                tRenderer.render(tScene, tCam);
-                if (p < 1) requestAnimationFrame(runTransition);
-                else { tCanvas.classList.remove('active'); tBanner.classList.remove('show'); isTransitioning = false; }
-            }
-            requestAnimationFrame(runTransition);
-        }
-
-        const cycleOrder = ['uav', 'ugv', 'usv'];
-        const CYCLE_DURATION = 6.5;
-        let focusMode = 'auto', currentIndex = 0, lastSwitchTime = 0;
-
-        function applyVisibleVehicle(v) {
-            uav.visible = (v === 'uav'); pathLine.visible = (v === 'uav');
-            ugv.visible = (v === 'ugv');
-            usv.visible = (v === 'usv');
-            waterPlane.visible = (v === 'usv'); waterGrid.visible = (v === 'usv');
-            groundPlane.visible = (v !== 'usv'); majorGrid.visible = (v !== 'usv');
-        }
-        applyVisibleVehicle('uav');
-
-        function setFocus(mode, btn) {
-            focusMode = mode;
-            document.querySelectorAll('.v-btn').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            if (mode !== 'auto') {
-                currentIndex = cycleOrder.indexOf(mode);
-                applyVisibleVehicle(mode);
-                document.getElementById('hud-mode').textContent = `LOCKED // ${mode.toUpperCase()}`;
-                document.getElementById('hud-timer').textContent = 'MANUAL';
-            } else {
-                lastSwitchTime = clock.getElapsedTime();
-                const activeV = cycleOrder[currentIndex];
-                applyVisibleVehicle(activeV);
-                document.getElementById('hud-mode').textContent = `AUTO CYCLE // ${activeV.toUpperCase()}`;
-            }
-        }
-
-        const clock = new THREE.Clock();
-        const hudMode = document.getElementById('hud-mode');
-        const hudPlatform = document.getElementById('hud-platform');
-        const hudState = document.getElementById('hud-state');
-        const hudTimer = document.getElementById('hud-timer');
-
-        function animate() {
-            requestAnimationFrame(animate);
-            const dt = Math.min(clock.getDelta(), 0.05);
-            const t = clock.elapsedTime;
-
-            if (focusMode === 'auto') {
-                const elapsed = t - lastSwitchTime;
-                hudTimer.textContent = `${Math.max(0, CYCLE_DURATION - elapsed).toFixed(1)}s`;
-                if (elapsed >= CYCLE_DURATION) {
-                    currentIndex = (currentIndex + 1) % cycleOrder.length;
-                    lastSwitchTime = t;
-                    const nextV = cycleOrder[currentIndex];
-                    applyVisibleVehicle(nextV);
-                    hudMode.textContent = `AUTO CYCLE // ${nextV.toUpperCase()}`;
-                }
-            }
-
-            const activeVehicle = (focusMode === 'auto') ? cycleOrder[currentIndex] : focusMode;
-            const targetCam = new THREE.Vector3();
-            const lookTarget = new THREE.Vector3();
-
-            if (activeVehicle === 'uav') {
-                uav.userData.prop.rotation.z += dt * 36;
-                uav.userData.gimbal.rotation.y = Math.sin(t * 1.1) * 0.35;
-                const ua = t * 0.55;
-                const ux = Math.cos(ua) * 14, uy = 4.6 + Math.sin(ua * 2) * 1.3, uz = Math.sin(ua) * 10;
-                uav.position.set(ux, uy, uz);
-                uav.lookAt(Math.cos(ua + 0.05) * 14, 4.6 + Math.sin((ua + 0.05) * 2) * 1.3, Math.sin(ua + 0.05) * 10);
-                uav.rotateZ(0.26);
-                targetCam.set(ux + 8.5, uy + 4.5, uz + 11.5);
-                lookTarget.set(ux, uy, uz);
-                hudPlatform.textContent = 'FIXED-WING UAV';
-                hudState.textContent = `ALT ${(uy + 4).toFixed(1)}m / ${Math.round((t * 28) % 360).toString().padStart(3, '0')}°`;
-            } else if (activeVehicle === 'ugv') {
-                const ga = t * 0.42;
-                const gx = Math.cos(ga) * 9.5, gz = Math.sin(ga) * 9.5;
-                ugv.position.set(gx, -2, gz);
-                ugv.lookAt(Math.cos(ga + 0.06) * 9.5, -2, Math.sin(ga + 0.06) * 9.5);
-                ugv.userData.lidarTurret.rotation.y += dt * 5.2;
-                ugv.userData.wheels.forEach(w => { w.rotation.x += dt * 6.5; });
-                targetCam.set(gx + 8.5, 4.2, gz + 9.5);
-                lookTarget.set(gx, -0.4, gz);
-                hudPlatform.textContent = 'UGV / NAV2 ROVER';
-                hudState.textContent = `X ${gx.toFixed(1)}m / Z ${gz.toFixed(1)}m`;
-            } else {
-                const sa = t * 0.34;
-                const sx = Math.cos(sa) * 10, sz = Math.sin(sa) * 10, bob = Math.sin(t * 2.4) * 0.16;
-                usv.position.set(sx, -1.8 + bob, sz);
-                usv.lookAt(Math.cos(sa + 0.06) * 10, -1.8 + bob, Math.sin(sa + 0.06) * 10);
-                usv.userData.radar.rotation.y += dt * 2.6;
-                usv.userData.props.forEach(p => { p.rotation.z += dt * 24; });
-                usv.userData.wake.scale.setScalar(0.9 + Math.sin(t * 3.5) * 0.2);
-                targetCam.set(sx + 9, 5.2, sz + 11);
-                lookTarget.set(sx, -0.6, sz);
-                hudPlatform.textContent = 'USV CATAMARAN';
-                hudState.textContent = `X ${sx.toFixed(1)}m / Z ${sz.toFixed(1)}m`;
-            }
-
-            camera.position.lerp(targetCam, 0.055);
-            camera.lookAt(lookTarget);
-            renderer.render(scene, camera);
-        }
-        animate();
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            tCam.aspect = window.innerWidth / window.innerHeight;
-            tCam.updateProjectionMatrix();
-            tRenderer.setSize(window.innerWidth, window.innerHeight);
-        });
-    </script>
-</body>
-</html>
+        let isTransitioning = false, tStart =
