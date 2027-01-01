@@ -912,200 +912,244 @@
         }
 
         /* =========================================================
-           2. REALISTIC PBR MATERIALS & ROS2 TF AXES HELPER
+           2. PROCEDURAL TEXTURES & PBR MATERIALS
         ========================================================= */
+        function makeTireTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#1b2028';
+            ctx.fillRect(0, 0, 256, 256);
+            ctx.fillStyle = '#2d3542';
+            for (let y = 0; y < 256; y += 16) {
+                ctx.fillRect(0, y, 256, 7);
+                for (let x = (y % 32 === 0 ? 0 : 16); x < 256; x += 32) {
+                    ctx.fillRect(x, y + 7, 12, 5);
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(1, 3);
+            return tex;
+        }
+
         function createRealisticMaterials() {
+            const tireTex = makeTireTexture();
             return {
-                airframeWhite: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.25, roughness: 0.35 }),
-                carbonDark: new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.32 }),
-                steelBrushed: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }),
-                rubberTire: new THREE.MeshStandardMaterial({ color: 0x181c22, metalness: 0.08, roughness: 0.86 }),
-                safetyOrange: new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, emissiveIntensity: 0.35, metalness: 0.2, roughness: 0.35 }),
-                sensorCyan: new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.65, metalness: 0.5, roughness: 0.2 }),
-                glassCanopy: new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0e7490, emissiveIntensity: 0.35, metalness: 0.9, roughness: 0.1 }),
-                markerGreen: new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.5, roughness: 0.3 }),
-                edgeCyan: new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 }),
-                edgeAmber: new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.45 })
+                airframeWhite: new THREE.MeshStandardMaterial({ color: 0xe6edf5, metalness: 0.22, roughness: 0.34 }),
+                carbonDark: new THREE.MeshStandardMaterial({ color: 0x1a2230, metalness: 0.68, roughness: 0.3 }),
+                steelBrushed: new THREE.MeshStandardMaterial({ color: 0x9aa8b8, metalness: 0.88, roughness: 0.24 }),
+                rubberTire: new THREE.MeshStandardMaterial({ map: tireTex, color: 0xcbd5e1, metalness: 0.08, roughness: 0.85 }),
+                safetyOrange: new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, emissiveIntensity: 0.32, metalness: 0.2, roughness: 0.35 }),
+                sensorCyan: new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.72, metalness: 0.45, roughness: 0.18 }),
+                glassCanopy: new THREE.MeshStandardMaterial({ color: 0x0b1320, emissive: 0x0e7490, emissiveIntensity: 0.4, metalness: 0.92, roughness: 0.08 }),
+                markerGreen: new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.55, roughness: 0.28 }),
+                redBeacon: new THREE.MeshBasicMaterial({ color: 0xef4444 }),
+                greenBeacon: new THREE.MeshBasicMaterial({ color: 0x10b981 })
             };
         }
 
-        function createTFAxes(length = 1.6) {
+        function createTFAxes(length = 1.4) {
             const axes = new THREE.Group();
             const mk = (color, rot, pos) => {
-                const geo = new THREE.CylinderGeometry(0.03, 0.03, length, 8);
+                const geo = new THREE.CylinderGeometry(0.025, 0.025, length, 8);
                 const mat = new THREE.MeshBasicMaterial({ color });
                 const m = new THREE.Mesh(geo, mat);
                 m.rotation.set(rot[0], rot[1], rot[2]);
                 m.position.set(pos[0], pos[1], pos[2]);
                 axes.add(m);
             };
-            mk(0xef4444, [0, 0, Math.PI / 2], [length / 2, 0, 0]); // X red
-            mk(0x22c55e, [0, 0, 0], [0, length / 2, 0]);          // Y green
-            mk(0x3b82f6, [Math.PI / 2, 0, 0], [0, 0, length / 2]); // Z blue
+            mk(0xef4444, [0, 0, Math.PI / 2], [length / 2, 0, 0]);
+            mk(0x22c55e, [0, 0, 0], [0, length / 2, 0]);
+            mk(0x3b82f6, [Math.PI / 2, 0, 0], [0, 0, length / 2]);
             return axes;
         }
 
         /* =========================================================
-           3. DETAILED 3D ROBOT BUILDERS (UAV, UGV, USV)
+           3. HIGH-DETAIL 3D ROBOTS (PROPER AXES & SPIN DIRECTIONS)
+           Local forward = +Z, Up = +Y, Right = +X
         ========================================================= */
         function buildRealisticUAV(mats) {
             const group = new THREE.Group();
 
-            // Fuselage tube + nose cone
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.38, 4.4, 16), mats.airframeWhite);
+            // Fuselage + tapered tail cone + nose
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.34, 4.2, 20), mats.airframeWhite);
             body.rotation.x = Math.PI / 2;
             body.castShadow = true;
             group.add(body);
 
-            const nose = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.35, 16), mats.safetyOrange);
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.45, 20), mats.safetyOrange);
             nose.rotation.x = Math.PI / 2;
-            nose.position.z = 2.85;
+            nose.position.z = 2.82;
+            nose.castShadow = true;
             group.add(nose);
 
-            // Sensor gimbal under nose
-            const gimbal = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), mats.carbonDark);
-            gimbal.position.set(0, -0.42, 1.85);
-            group.add(gimbal);
-            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 12), mats.sensorCyan);
+            // Stabilized EO/IR gimbal
+            const gimbalYaw = new THREE.Group();
+            gimbalYaw.position.set(0, -0.44, 1.85);
+            const ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), mats.carbonDark);
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.22, 14), mats.sensorCyan);
             lens.rotation.x = Math.PI / 2;
-            lens.position.set(0, -0.42, 2.12);
-            group.add(lens);
+            lens.position.z = 0.26;
+            gimbalYaw.add(ball, lens);
+            group.add(gimbalYaw);
 
-            // Cockpit canopy
-            const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 1.35), mats.glassCanopy);
-            canopy.position.set(0, 0.44, 0.95);
+            // Canopy
+            const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 1.45), mats.glassCanopy);
+            canopy.position.set(0, 0.43, 0.95);
             group.add(canopy);
 
-            // Main airfoil wings + winglets
-            const wing = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.14, 1.3), mats.airframeWhite);
-            wing.position.set(0, 0.14, 0.25);
+            // Main swept airfoil wings + flaps + winglets
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.13, 1.32), mats.airframeWhite);
+            wing.position.set(0, 0.14, 0.22);
             wing.castShadow = true;
             group.add(wing);
 
-            const stripeL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.16, 1.32), mats.safetyOrange);
-            stripeL.position.set(-3.7, 0.14, 0.25);
-            group.add(stripeL);
+            const stripeL = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.15, 1.34), mats.safetyOrange);
+            stripeL.position.set(-3.8, 0.14, 0.22);
             const stripeR = stripeL.clone();
-            stripeR.position.x = 3.7;
-            group.add(stripeR);
+            stripeR.position.x = 3.8;
+            group.add(stripeL, stripeR);
 
-            const wingletGeo = new THREE.BoxGeometry(0.1, 0.72, 0.78);
-            const wlL = new THREE.Mesh(wingletGeo, mats.safetyOrange);
-            wlL.position.set(-4.72, 0.46, 0.05);
-            wlL.rotation.x = -0.22;
-            group.add(wlL);
+            const wlGeo = new THREE.BoxGeometry(0.1, 0.82, 0.82);
+            const wlL = new THREE.Mesh(wlGeo, mats.safetyOrange);
+            wlL.position.set(-4.92, 0.5, 0.02);
+            wlL.rotation.x = -0.24;
             const wlR = wlL.clone();
-            wlR.position.x = 4.72;
-            group.add(wlR);
+            wlR.position.x = 4.92;
+            group.add(wlL, wlR);
 
-            // Twin boom V-tail
-            const boomGeo = new THREE.CylinderGeometry(0.08, 0.08, 2.8, 10);
+            // Twin carbon tail booms + H-stab + rudders
+            const boomGeo = new THREE.CylinderGeometry(0.075, 0.065, 3.0, 12);
             boomGeo.rotateX(Math.PI / 2);
             const boomL = new THREE.Mesh(boomGeo, mats.carbonDark);
-            boomL.position.set(-1.35, 0.08, -1.25);
-            group.add(boomL);
+            boomL.position.set(-1.42, 0.08, -1.25);
             const boomR = boomL.clone();
-            boomR.position.x = 1.35;
-            group.add(boomR);
+            boomR.position.x = 1.42;
+            group.add(boomL, boomR);
 
-            const hStab = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.09, 0.65), mats.airframeWhite);
-            hStab.position.set(0, 0.18, -2.55);
+            const hStab = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.085, 0.68), mats.airframeWhite);
+            hStab.position.set(0, 0.16, -2.62);
             group.add(hStab);
 
-            const finL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.92, 0.68), mats.safetyOrange);
-            finL.position.set(-1.35, 0.56, -2.55);
-            group.add(finL);
+            const finGeo = new THREE.BoxGeometry(0.085, 0.98, 0.72);
+            const finL = new THREE.Mesh(finGeo, mats.safetyOrange);
+            finL.position.set(-1.42, 0.58, -2.62);
             const finR = finL.clone();
-            finR.position.x = 1.35;
-            group.add(finR);
+            finR.position.x = 1.42;
+            group.add(finL, finR);
 
-            // Pusher motor & 2-blade propeller
-            const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.45, 12), mats.steelBrushed);
+            // Pusher motor & 2-blade propeller (spins around Z thrust axis)
+            const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.45, 14), mats.steelBrushed);
             motor.rotation.x = Math.PI / 2;
-            motor.position.set(0, 0, -2.35);
+            motor.position.set(0, 0, -2.25);
             group.add(motor);
 
             const propGroup = new THREE.Group();
-            propGroup.position.set(0, 0, -2.65);
-            const blade1 = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.12, 0.05), mats.carbonDark);
+            propGroup.position.set(0, 0, -2.56);
+            const hub = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), mats.safetyOrange);
+            const blade1 = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.13, 0.045), mats.carbonDark);
             const blade2 = blade1.clone();
             blade2.rotation.z = Math.PI / 2;
-            propGroup.add(blade1, blade2);
+            propGroup.add(hub, blade1, blade2);
             group.add(propGroup);
 
-            // Strobe beacons
-            const navL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-            navL.position.set(-4.78, 0.82, 0.05);
-            group.add(navL);
-            const navR = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
-            navR.position.set(4.78, 0.82, 0.05);
-            group.add(navR);
+            // Nav strobes
+            const navL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mats.redBeacon);
+            navL.position.set(-4.98, 0.88, 0.02);
+            const navR = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mats.greenBeacon);
+            navR.position.set(4.98, 0.88, 0.02);
+            group.add(navL, navR);
 
-            group.add(createTFAxes(1.2));
+            group.add(createTFAxes(1.15));
             group.userData.prop = propGroup;
+            group.userData.gimbal = gimbalYaw;
             return group;
         }
 
         function buildRealisticUGV(mats) {
             const group = new THREE.Group();
 
-            // Lower suspension frame & armored body
-            const lowerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.42, 4.1), mats.carbonDark);
-            lowerFrame.position.y = 0.72;
+            // Lower chassis & armored hull
+            const lowerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.36, 4.15), mats.carbonDark);
+            lowerFrame.position.y = 0.76;
             lowerFrame.castShadow = true;
             group.add(lowerFrame);
 
-            const upperHull = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.56, 3.7), mats.airframeWhite);
-            upperHull.position.y = 1.18;
+            const upperHull = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.56, 3.75), mats.airframeWhite);
+            upperHull.position.y = 1.2;
             upperHull.castShadow = true;
             group.add(upperHull);
 
-            const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.34, 0.32), mats.safetyOrange);
-            bumper.position.set(0, 0.74, 2.18);
-            group.add(bumper);
+            // Front & rear bumpers + LED headlights
+            const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.3, 0.3), mats.safetyOrange);
+            frontBumper.position.set(0, 0.76, 2.2);
+            group.add(frontBumper);
 
-            // Side telemetry rails
-            const railGeo = new THREE.BoxGeometry(0.12, 0.16, 3.9);
+            const hlGeo = new THREE.BoxGeometry(0.32, 0.14, 0.08);
+            const hlL = new THREE.Mesh(hlGeo, mats.sensorCyan);
+            hlL.position.set(-0.98, 1.18, 1.9);
+            const hlR = hlL.clone();
+            hlR.position.x = 0.98;
+            group.add(hlL, hlR);
+
+            // Side rails
+            const railGeo = new THREE.BoxGeometry(0.12, 0.14, 3.95);
             const railL = new THREE.Mesh(railGeo, mats.steelBrushed);
-            railL.position.set(-1.38, 1.32, 0);
-            group.add(railL);
+            railL.position.set(-1.36, 1.38, 0);
             const railR = railL.clone();
-            railR.position.x = 1.38;
-            group.add(railR);
+            railR.position.x = 1.36;
+            group.add(railL, railR);
 
-            // Sensor mast & 3D LiDAR
-            const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.88, 12), mats.steelBrushed);
-            mast.position.set(0, 1.86, 0.75);
+            // Rocker-bogie suspension struts connecting to wheel hubs
+            const strutGeo = new THREE.BoxGeometry(0.14, 0.16, 1.75);
+            const strutFL = new THREE.Mesh(strutGeo, mats.steelBrushed);
+            strutFL.position.set(-1.46, 0.76, 0.74);
+            const strutRL = new THREE.Mesh(strutGeo, mats.steelBrushed);
+            strutRL.position.set(-1.46, 0.76, -0.74);
+            const strutFR = strutFL.clone();
+            strutFR.position.x = 1.46;
+            const strutRR = strutRL.clone();
+            strutRR.position.x = 1.46;
+            group.add(strutFL, strutRL, strutFR, strutRR);
+
+            // Sensor mast & rotating 3D LiDAR turret (spins around Y axis)
+            const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.85, 14), mats.steelBrushed);
+            mast.position.set(0, 1.88, 0.72);
             group.add(mast);
 
-            const lidarBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.36, 20), mats.carbonDark);
-            lidarBase.position.set(0, 2.38, 0.75);
-            group.add(lidarBase);
+            const lidarMount = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.38, 0.22, 20), mats.carbonDark);
+            lidarMount.position.set(0, 2.34, 0.72);
+            group.add(lidarMount);
 
-            const lidarRing = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 20), mats.sensorCyan);
-            lidarRing.position.set(0, 2.42, 0.75);
-            group.add(lidarRing);
+            const lidarTurret = new THREE.Group();
+            lidarTurret.position.set(0, 2.52, 0.72);
+            const lidarBody = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 20), mats.sensorCyan);
+            const lidarCap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.12, 18), mats.carbonDark);
+            lidarCap.position.y = 0.19;
+            // Forward scan beam indicator
+            const beam = new THREE.Mesh(
+                new THREE.BoxGeometry(0.08, 0.08, 4.2),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.75 })
+            );
+            beam.position.set(0, 0, 2.1);
+            lidarTurret.add(lidarBody, lidarCap, beam);
+            group.add(lidarTurret);
 
-            // Stereo camera bar
-            const camBar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.18, 0.22), mats.carbonDark);
-            camBar.position.set(0, 1.62, 1.65);
+            // Stereo RGB-D camera bar
+            const camBar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.22), mats.carbonDark);
+            camBar.position.set(0, 1.62, 1.68);
             group.add(camBar);
 
-            // LiDAR scan wedge
-            const lidarCone = new THREE.Mesh(
-                new THREE.ConeGeometry(4.8, 3.4, 24, 1, true),
-                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
-            );
-            lidarCone.rotation.x = Math.PI / 2;
-            lidarCone.position.set(0, 2.4, 2.95);
-            group.add(lidarCone);
-
-            // 6 Rugged treaded wheels + hubs
+            // 6 Wheels: CylinderGeometry rotated Z -> Math.PI/2 makes axle along X.
+            // Rotating wheelGroup.rotation.x += delta rolls forward along +Z!
             const wheels = [];
-            const tireGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.56, 22);
+            const tireGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.56, 24);
             tireGeo.rotateZ(Math.PI / 2);
-            const hubGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.6, 12);
-            hubGeo.rotateZ(Math.PI / 2);
+            const rimGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.59, 16);
+            rimGeo.rotateZ(Math.PI / 2);
+            const spokeGeo = new THREE.BoxGeometry(0.63, 0.58, 0.11);
 
             [
                 [-1.68, 0.68, 1.48], [1.68, 0.68, 1.48],
@@ -1114,52 +1158,66 @@
             ].forEach(([x, y, z]) => {
                 const wg = new THREE.Group();
                 wg.position.set(x, y, z);
+
                 const tire = new THREE.Mesh(tireGeo, mats.rubberTire);
                 tire.castShadow = true;
-                const hub = new THREE.Mesh(hubGeo, mats.safetyOrange);
-                wg.add(tire, hub);
+                const rim = new THREE.Mesh(rimGeo, mats.safetyOrange);
+                const spoke1 = new THREE.Mesh(spokeGeo, mats.carbonDark);
+                const spoke2 = spoke1.clone();
+                spoke2.rotation.x = Math.PI / 2;
+
+                wg.add(tire, rim, spoke1, spoke2);
                 group.add(wg);
                 wheels.push(wg);
             });
 
-            group.add(createTFAxes(1.3));
+            group.add(createTFAxes(1.25));
             group.userData.wheels = wheels;
-            group.userData.lidarCone = lidarCone;
+            group.userData.lidarTurret = lidarTurret;
             return group;
         }
 
         function buildRealisticUSV(mats) {
             const group = new THREE.Group();
 
-            // Twin catamaran hulls with tapered bows
+            // Twin catamaran hulls with tapered bows & underwater props
+            const props = [];
             const makeHull = (xPos) => {
                 const hg = new THREE.Group();
-                const hull = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 5.4), mats.airframeWhite);
-                hull.position.set(xPos, 0.36, -0.2);
+                const hull = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.74, 5.4), mats.airframeWhite);
+                hull.position.set(xPos, 0.38, -0.2);
                 hull.castShadow = true;
-                const bow = new THREE.Mesh(new THREE.ConeGeometry(0.54, 1.5, 4), mats.safetyOrange);
+                const bow = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.55, 4), mats.safetyOrange);
                 bow.rotation.x = Math.PI / 2;
                 bow.rotation.y = Math.PI / 4;
-                bow.scale.set(0.95, 0.75, 1);
-                bow.position.set(xPos, 0.42, 3.15);
+                bow.scale.set(0.95, 0.76, 1);
+                bow.position.set(xPos, 0.44, 3.18);
                 const keel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 5.2), mats.carbonDark);
                 keel.position.set(xPos, 0.02, -0.2);
-                hg.add(hull, bow, keel);
+
+                // Stern thruster prop (spins around Z)
+                const prop = new THREE.Group();
+                prop.position.set(xPos, 0.12, -3.02);
+                const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.09, 0.04), mats.steelBrushed);
+                const b2 = b1.clone();
+                b2.rotation.z = Math.PI / 2;
+                prop.add(b1, b2);
+
+                hg.add(hull, bow, keel, prop);
+                props.push(prop);
                 return hg;
             };
             group.add(makeHull(-1.58), makeHull(1.58));
 
-            // Cross-deck & payload container
             const deck = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.24, 3.2), mats.carbonDark);
-            deck.position.set(0, 0.84, -0.15);
+            deck.position.set(0, 0.86, -0.15);
             deck.castShadow = true;
             group.add(deck);
 
             const pod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.48, 1.7), mats.airframeWhite);
-            pod.position.set(0, 1.18, 0.2);
+            pod.position.set(0, 1.2, 0.2);
             group.add(pod);
 
-            // Sensor gantry arch
             const archTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.28), mats.steelBrushed);
             archTop.position.set(0, 2.38, -0.85);
             const legGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.48, 10);
@@ -1171,10 +1229,12 @@
             legR.rotation.z = 0.12;
             group.add(archTop, legL, legR);
 
-            // Marine radar & GNSS masts
-            const radar = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.22, 0.36), mats.sensorCyan);
-            radar.position.set(0, 2.56, -0.85);
-            group.add(radar);
+            // Rotating marine radar bar (spins around Y)
+            const radarGroup = new THREE.Group();
+            radarGroup.position.set(0, 2.58, -0.85);
+            const radarBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.18, 0.28), mats.sensorCyan);
+            radarGroup.add(radarBar);
+            group.add(radarGroup);
 
             const gnssL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 14), mats.markerGreen);
             gnssL.position.set(-1.25, 2.48, -0.85);
@@ -1182,7 +1242,6 @@
             gnssR.position.x = 1.25;
             group.add(gnssL, gnssR);
 
-            // Water wake ring
             const wake = new THREE.Mesh(
                 new THREE.RingGeometry(2.1, 3.2, 32),
                 new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
@@ -1193,6 +1252,8 @@
 
             group.add(createTFAxes(1.3));
             group.userData.wake = wake;
+            group.userData.radar = radarGroup;
+            group.userData.props = props;
             return group;
         }
 
@@ -1215,7 +1276,6 @@
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
 
-        // Gazebo-style lighting
         scene.add(new THREE.AmbientLight(0xcbd5e1, 0.85));
         const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x334155, 0.8);
         scene.add(hemiLight);
@@ -1240,7 +1300,6 @@
         rimAmber.position.set(22, 10, 18);
         scene.add(rimAmber);
 
-        // Gazebo ground plane + RViz metric grid
         const groundPlane = new THREE.Mesh(
             new THREE.PlaneGeometry(240, 240),
             new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.92, metalness: 0.1 })
@@ -1256,7 +1315,6 @@
         majorGrid.material.transparent = true;
         scene.add(majorGrid);
 
-        // Gazebo calibration landmarks / waypoints
         const landmarks = new THREE.Group();
         const pillarGeo = new THREE.CylinderGeometry(0.18, 0.22, 3.2, 10);
         const capGeo = new THREE.SphereGeometry(0.32, 12, 12);
@@ -1271,10 +1329,9 @@
         });
         scene.add(landmarks);
 
-        // Water surface (USV mode only)
         const waterPlane = new THREE.Mesh(
             new THREE.PlaneGeometry(78, 78, 36, 36),
-            new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.2, metalness: 0.75, wireframe: false, transparent: true, opacity: 0.55 })
+            new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.2, metalness: 0.75, transparent: true, opacity: 0.55 })
         );
         waterPlane.rotation.x = -Math.PI / 2;
         waterPlane.position.set(0, -1.86, 0);
@@ -1290,7 +1347,6 @@
 
         const mats = createRealisticMaterials();
 
-        // Robots
         const uav = buildRealisticUAV(mats);
         uav.scale.setScalar(1.35);
         scene.add(uav);
@@ -1305,7 +1361,6 @@
         usv.visible = false;
         scene.add(usv);
 
-        // UAV trajectory line
         const pathPts = [];
         for (let i = 0; i <= 84; i++) {
             const a = (i / 84) * Math.PI * 2;
@@ -1443,7 +1498,8 @@
 
         function animate() {
             requestAnimationFrame(animate);
-            const t = clock.getElapsedTime();
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const t = clock.elapsedTime;
 
             if (focusMode === 'auto') {
                 const elapsed = t - lastSwitchTime;
@@ -1464,7 +1520,10 @@
             const lookTarget = new THREE.Vector3();
 
             if (activeVehicle === 'uav') {
-                uav.userData.prop.rotation.z += 0.75;
+                // Pusher prop spins around Z thrust axis
+                uav.userData.prop.rotation.z += dt * 36;
+                uav.userData.gimbal.rotation.y = Math.sin(t * 1.1) * 0.35;
+
                 const ua = t * 0.55;
                 const ux = Math.cos(ua) * 14;
                 const uy = 4.6 + Math.sin(ua * 2) * 1.3;
@@ -1484,8 +1543,12 @@
                 const gz = Math.sin(ga) * 9.5;
                 ugv.position.set(gx, -2, gz);
                 ugv.lookAt(Math.cos(ga + 0.06) * 9.5, -2, Math.sin(ga + 0.06) * 9.5);
-                ugv.userData.lidarCone.rotation.z = t * 2.1;
-                ugv.userData.wheels.forEach(w => { w.children[0].rotation.y += 0.08; });
+
+                // LiDAR turret spins horizontally around Y
+                ugv.userData.lidarTurret.rotation.y += dt * 5.2;
+
+                // All 6 wheels roll forward along +Z -> rotate around local X axis
+                ugv.userData.wheels.forEach(w => { w.rotation.x += dt * 6.5; });
 
                 targetCam.set(gx + 8.5, 4.2, gz + 9.5);
                 lookTarget.set(gx, -0.4, gz);
@@ -1499,6 +1562,10 @@
                 const bob = Math.sin(t * 2.4) * 0.16;
                 usv.position.set(sx, -1.8 + bob, sz);
                 usv.lookAt(Math.cos(sa + 0.06) * 10, -1.8 + bob, Math.sin(sa + 0.06) * 10);
+
+                // Marine radar sweeps around Y, twin stern props spin around Z
+                usv.userData.radar.rotation.y += dt * 2.6;
+                usv.userData.props.forEach(p => { p.rotation.z += dt * 24; });
                 usv.userData.wake.scale.setScalar(0.9 + Math.sin(t * 3.5) * 0.2);
 
                 targetCam.set(sx + 9, 5.2, sz + 11);
